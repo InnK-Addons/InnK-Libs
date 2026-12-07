@@ -24,6 +24,7 @@
 
 - LibStub, CallbackHandler-1.0
 - Ace3: AceAddon, AceEvent, AceTimer, AceBucket, AceHook, AceDB, AceDBOptions, AceConsole, AceComm с ChatThrottleLib, AceSerializer, AceLocale
+- Окна настроек: AceGUI-3.0 со стандартными виджетами, AceGUISharedMediaWidgets-1.0, AceConfig-3.0, AceConfigCmd-3.0, AceConfigRegistry-3.0, AceConfigDialog-3.0
 - LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0
 - LibDeflate, LibSerialize, LibCompress
 - LibTranslit-1.0, LibAnim, UTF8

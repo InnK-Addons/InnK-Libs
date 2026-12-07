@@ -8,3 +8,4 @@
 
 Core.xml
 Libs.xml
+GUI.xml
