@@ -1,0 +1,41 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/InnK-Addons/.github/main/banners/InnK-Libs.webp" alt="InnK Libs" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/InnK-Addons/InnK-Libs/releases/latest"><img src="https://img.shields.io/github/v/release/InnK-Addons/InnK-Libs?style=for-the-badge&label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=ffb31a&labelColor=0a0d1c" alt="Версия"></a>
+  <a href="https://discord.gg/innk"><img src="https://img.shields.io/badge/Discord-InnK_Addons-b46bff?style=for-the-badge&logo=discord&logoColor=white&labelColor=0a0d1c" alt="Discord"></a>
+</p>
+
+<p align="center"><b>Общие библиотеки для всех аддонов</b></p>
+
+### Установка
+
+Папку `!InnK-Libs` из архива [последней версии](https://github.com/InnK-Addons/InnK-Libs/releases/latest) положите в `Interface\AddOns`. Восклицательный знак в имени папки не убирайте: по нему игра загружает библиотеки раньше остальных аддонов.
+
+### Возможности
+
+- Одна копия библиотек на все аддоны вместо отдельной копии в каждом.
+- Загружается первой и отдаёт свои версии библиотек остальным аддонам. Исправление библиотеки приходит одним обновлением сразу во все аддоны.
+- У всех игроков работает один и тот же код библиотек, какой бы набор аддонов ни стоял.
+- Аддоны работают и без неё, на своих встроенных библиотеках.
+
+### Состав
+
+- LibStub, CallbackHandler-1.0
+- Ace3: AceAddon, AceEvent, AceTimer, AceBucket, AceHook, AceDB, AceDBOptions, AceConsole, AceComm с ChatThrottleLib, AceSerializer, AceLocale
+- LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0
+- LibDeflate, LibSerialize, LibCompress
+- LibTranslit-1.0, LibAnim, UTF8
+
+У каждой библиотеки своя лицензия, она указана в её файлах.
+
+### Авторам аддонов
+
+Добавьте в toc строку `## OptionalDeps: !InnK-Libs`. Свои копии библиотек можно оставить: если `!InnK-Libs` установлен, работают его версии, если нет — ваши.
+
+### Ошибки и предложения
+
+Пишите в [Discord](https://discord.gg/innk).
+
+Полная история изменений: [CHANGELOG](CHANGELOG.md).

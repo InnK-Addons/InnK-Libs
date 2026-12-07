@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: InnK Libs
+## Notes: Shared libraries for Sirus addons
+## Notes-ruRU: Общие библиотеки для аддонов Sirus
+## Author: InnK-Addons
+## Version: 1.0.0
+## X-Category: Library
+
+Core.xml
+Libs.xml
