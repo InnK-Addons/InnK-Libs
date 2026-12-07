@@ -3,7 +3,7 @@
 ## Notes: Shared libraries for Sirus addons
 ## Notes-ruRU: Общие библиотеки для аддонов Sirus
 ## Author: InnK-Addons
-## Version: 1.1.0
+## Version: 1.2.0
 ## X-Category: Library
 
 Core.xml
