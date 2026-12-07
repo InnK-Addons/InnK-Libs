@@ -1,5 +1,11 @@
 # Изменения
 
+## 1.1.0
+
+- Библиотеки окон настроек: AceGUI-3.0 со стандартными виджетами, AceGUISharedMediaWidgets-1.0, AceConfig-3.0, AceConfigCmd-3.0, AceConfigRegistry-3.0, AceConfigDialog-3.0. Окна настроек всех аддонов на Ace3 работают на одной версии, какие бы аддоны ни были открыты раньше.
+- Выпадающие списки: сортировка по названию пункта в настройках ElvUI больше не пропадает после открытия настроек WeakAuras.
+- Списки шрифтов, полос, рамок и фонов: список, который аддон создал и закрыл, не задав пунктов, больше не даёт ошибку Lua.
+
 ## 1.0.0
 
 - Первая версия. Библиотеки, которые сами ничего не делают, пока их не вызовет аддон: LibStub, CallbackHandler, одиннадцать библиотек Ace3, LibSharedMedia, LibDataBroker, LibDBIcon, LibDeflate, LibSerialize, LibCompress, LibTranslit, LibAnim и UTF8.
