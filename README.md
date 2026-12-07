@@ -28,6 +28,8 @@
 - LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0
 - LibDeflate, LibSerialize, LibCompress
 - LibTranslit-1.0, LibAnim, UTF8
+- LibGroupTalents-1.0, LibTalentQuery-1.0, LibHealComm-4.0
+- LibRangeCheck-2.0, SpellRange-1.0, LibCustomGlow-1.0
 
 У каждой библиотеки своя лицензия, она указана в её файлах.
 

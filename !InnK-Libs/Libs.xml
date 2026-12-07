@@ -7,4 +7,10 @@
 	<Script file="Libs\LibTranslit-1.0\LibTranslit-1.0.lua"/>
 	<Script file="Libs\LibAnim\LibAnim.lua"/>
 	<Include file="Libs\UTF8\UTF8.xml"/>
+	<Script file="Libs\LibGroupTalents-1.0\LibTalentQuery-1.0.lua"/>
+	<Script file="Libs\LibGroupTalents-1.0\LibGroupTalents-1.0.lua"/>
+	<Script file="Libs\LibHealComm-4.0\LibHealComm-4.0.lua"/>
+	<Script file="Libs\LibRangeCheck-2.0\LibRangeCheck-2.0.lua"/>
+	<Script file="Libs\LibSpellRange-1.0\LibSpellRange-1.0.lua"/>
+	<Script file="Libs\LibCustomGlow-1.0\LibCustomGlow-1.0.lua"/>
 </Ui>
