@@ -18,7 +18,7 @@ License: LGPL v2.1
 ]]
 
 local ACELIBRARY_MAJOR = "AceLibrary"
-local ACELIBRARY_MINOR = 90000 + tonumber(("$Revision: 1091 $"):match("(%d+)"))
+local ACELIBRARY_MINOR = 101091
 
 local _G = getfenv(0)
 local previous = _G[ACELIBRARY_MAJOR]

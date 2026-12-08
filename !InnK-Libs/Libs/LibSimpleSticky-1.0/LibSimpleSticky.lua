@@ -19,7 +19,7 @@
 This is a modified version by Elv and Simpy for ElvUI
 ------------------------------------------------------------------------------------]]
 
-local MAJOR, MINOR = "LibSimpleSticky-1.0", 4
+local MAJOR, MINOR = "LibSimpleSticky-1.0", 10004
 local StickyFrames = LibStub:NewLibrary(MAJOR, MINOR)
 if not StickyFrames then return end
 
@@ -105,6 +105,20 @@ function StickyFrames:StopMoving(frame)
 	else
 		return false, nil
 	end
+end
+
+function StickyFrames:AnchorFrame(frame)
+	local xA,yA = frame:GetCenter()
+	local parent = frame:GetParent() or UIParent
+	local xP,yP = parent:GetCenter()
+	local sA,sP = frame:GetEffectiveScale(), parent:GetEffectiveScale()
+
+	xP,yP = (xP*sP) / sA, (yP*sP) / sA
+
+	local xo,yo = (xP - xA)*-1, (yP - yA)*-1
+
+	frame:ClearAllPoints()
+	frame:SetPoint("CENTER", parent, "CENTER", xo, yo)
 end
 
 --[[---------------------------------------------------------------------------------

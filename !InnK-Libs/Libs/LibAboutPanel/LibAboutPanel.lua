@@ -12,7 +12,7 @@ Author: Tekkub, Ackis
 
 ]]--
 
-local lib, oldminor = LibStub:NewLibrary("LibAboutPanel", 2)
+local lib, oldminor = LibStub:NewLibrary("LibAboutPanel", 10002)
 if not lib then return end
 
 function lib.new(parent, addonname)
@@ -132,6 +132,7 @@ function lib.OnShow(frame)
 
 	-- Get the localized version of notes if it exists or fall back to the english one.
 	local notes = GetAddOnMetadata(frame.addonname, notefield) or GetAddOnMetadata(frame.addonname, "Notes")
+	notes = notes and notes:gsub("|@Version: %d+@|", "")
 
 	local title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
 	title:SetPoint("TOPLEFT", 16, -16)

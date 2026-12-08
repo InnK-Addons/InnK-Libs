@@ -9,7 +9,7 @@ License: MIT
 ]]
 
 local MAJOR_VERSION = "LibBabble-Class-3.0"
-local MINOR_VERSION = 90000 + tonumber(("$Revision: 50 $"):match("%d+"))
+local MINOR_VERSION = 100050
 
 if not LibStub then error("LibBabble-Class-3.0 requires LibStub.") end
 local lib = LibStub("LibBabble-3.0"):New(MAJOR_VERSION, MINOR_VERSION)
@@ -184,7 +184,7 @@ elseif l == "esES" then
 		["PALADIN"] = "Paladín",
 		["SHAMAN"] = "Chamán",
 		["ROGUE"] = "Pícara",
-		["Deathknight"] = "Caballero de la muerte",
+		["DEATHKNIGHT"] = "Caballero de la muerte",
 	}
 elseif l == "esMX" then
 	lib:SetCurrentTranslations {
@@ -208,7 +208,7 @@ elseif l == "esMX" then
 		["PALADIN"] = "Paladín",
 		["SHAMAN"] = "Chamán",
 		["ROGUE"] = "Pícara",
-		["Deathknight"] = "Caballero de la muerte",
+		["DEATHKNIGHT"] = "Caballero de la muerte",
 	}
 elseif l == "ruRU" then
 	lib:SetCurrentTranslations {

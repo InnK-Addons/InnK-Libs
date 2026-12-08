@@ -1,5 +1,5 @@
 local MAJOR = "LibTradeLinks-1.0";
-local MINOR = "9902";
+local MINOR = 19902;
 
 local LibTradeLinks, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 

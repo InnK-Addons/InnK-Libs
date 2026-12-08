@@ -8,7 +8,7 @@ License: MIT
 ]]
 
 local MAJOR_VERSION = "LibSimpleOptions-1.01"
-local MINOR_VERSION = 90000 + tonumber(("$Revision: 43 $"):match("(%d+)"))
+local MINOR_VERSION = 100043
 
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub") end
 

@@ -6,7 +6,7 @@ Description: A library to convert between Lua objects and serialized JSON object
 License: MIT
 ]]
 
-local LibJSON = LibStub:NewLibrary("LibJSON-1.0", 1)
+local LibJSON = LibStub:NewLibrary("LibJSON-1.0", 10001)
 
 if not LibJSON then
     return

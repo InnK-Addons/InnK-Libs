@@ -20,7 +20,7 @@
 local _G = getfenv(0)
 -- ----------------------------------------------------------------------------
 local MAJOR_VERSION = "LibEasyMenu-1.07.7030024931"
-local MINOR_VERSION = 90000 + tonumber(("$Rev: 25 $"):match("%d+"))
+local MINOR_VERSION = 100025
 
 local LibStub = _G.LibStub
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end

@@ -4,7 +4,7 @@ LibAdiEvent-1.0 - Event handling library
 All rights reserved.
 --]]
 
-local MAJOR, MINOR = 'LibAdiEvent-1.0', 3
+local MAJOR, MINOR = 'LibAdiEvent-1.0', 10003
 local lib, oldMinor = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 oldMinor = oldMinor or 0

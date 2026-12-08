@@ -26,7 +26,7 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 ]]
 
-local PT3, oldminor = LibStub:NewLibrary("LibPeriodicTable-3.1", tonumber(("$Revision: 6 $"):match("(%d+)")) + 90000)
+local PT3, oldminor = LibStub:NewLibrary("LibPeriodicTable-3.1", 100006)
 if not PT3 then
 	return
 end

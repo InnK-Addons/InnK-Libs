@@ -10,7 +10,7 @@
 local LBF
 local assert = assert
 do
-	local major, minor = "LibButtonFacade", 30305
+	local major, minor = "LibButtonFacade", 40305
 	local LS = assert(LibStub,major.." requires LibStub.")
 	LBF = LS:NewLibrary(major,minor)
 end

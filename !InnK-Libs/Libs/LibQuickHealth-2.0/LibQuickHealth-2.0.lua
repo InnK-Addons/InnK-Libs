@@ -99,7 +99,7 @@ Example 3: Using HealthUpdated.
 
 --]]
 
-local MAJOR, MINOR = "LibQuickHealth-2.0", 3
+local MAJOR, MINOR = "LibQuickHealth-2.0", 10003
 local QuickHealth, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 if not QuickHealth then
 	return

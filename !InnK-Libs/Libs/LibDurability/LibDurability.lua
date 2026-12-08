@@ -1,5 +1,5 @@
 
-local LD = LibStub:NewLibrary("LibDurability", 1)
+local LD = LibStub:NewLibrary("LibDurability", 10001)
 if not LD then return end -- No upgrade needed
 
 -- Throttle times for separate channels

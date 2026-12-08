@@ -1,5 +1,5 @@
 local major = "AceGUI-3.0-SpellLoader"
-local minor = 1
+local minor = 10001
 
 local SpellLoader = LibStub:NewLibrary(major, minor)
 if( not SpellLoader ) then return end

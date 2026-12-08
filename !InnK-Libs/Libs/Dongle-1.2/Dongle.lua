@@ -29,7 +29,7 @@
   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ---------------------------------------------------------------------------]]
 local major = "DongleStub"
-local minor = tonumber(string.match("$Revision: 313 $", "(%d+)") or 1)
+local minor = 10313
 
 local g = getfenv(0)
 
@@ -155,7 +155,7 @@ end
 ---------------------------------------------------------------------------]]
 
 local major = "Dongle-1.2"
-local minor = tonumber(string.match("$Revision: 674 $", "(%d+)") or 1)
+local minor = 10674
 
 assert(DongleStub, string.format("%s requires DongleStub.", major))
 

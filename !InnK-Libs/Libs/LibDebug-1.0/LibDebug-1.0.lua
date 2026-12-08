@@ -2,7 +2,7 @@
 -- to enable/disable debugging on a special debug frame.
 
 local MAJOR_VERSION = "LibDebug-1.0"
-local MINOR_VERSION = tonumber(("$Revision: 1023 $"):match("%d+")) or 0
+local MINOR_VERSION = 11023
 
 local lib, oldMinor = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end

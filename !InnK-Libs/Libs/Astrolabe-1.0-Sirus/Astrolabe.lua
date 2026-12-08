@@ -2,7 +2,7 @@
 -- DO NOT MAKE CHANGES TO THIS LIBRARY WITHOUT FIRST CHANGING THE LIBRARY_VERSION_MAJOR
 -- STRING (to something unique) OR ELSE YOU MAY BREAK OTHER ADDONS THAT USE THIS LIBRARY!!!
 local LIBRARY_VERSION_MAJOR = "Astrolabe-1.0-Sirus";
-local LIBRARY_VERSION_MINOR = tonumber(string.match("$Revision: 107 $", "(%d+)") or 1)
+local LIBRARY_VERSION_MINOR = 10107
 
 if not DongleStub then error(LIBRARY_VERSION_MAJOR .. " requires DongleStub.") end
 if not DongleStub:IsNewerVersion(LIBRARY_VERSION_MAJOR, LIBRARY_VERSION_MINOR) then return end
@@ -897,9 +897,7 @@ function Astrolabe:OnShow( frame )
 		SetMapToCurrentZone();
 	end
 	local C, Z = Astrolabe:GetCurrentPlayerPosition();
-	if ( C and C >= 0 ) then
-		SetMapZoom(C, Z);
-	else
+	if not ( C and C >= 0 ) then
 		frame:Hide();
 		return
 	end

@@ -1,5 +1,5 @@
 local MAJOR_VERSION = "LibGetFrame-1.1"
-local MINOR_VERSION = 76
+local MINOR_VERSION = 10076
 if not LibStub then
   error(MAJOR_VERSION .. " requires LibStub.")
 end

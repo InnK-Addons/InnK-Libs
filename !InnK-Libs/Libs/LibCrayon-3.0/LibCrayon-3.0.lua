@@ -11,7 +11,7 @@ Description: A library to provide coloring tools.
 --Theondry (theondry@gmail.com) added the purple.  yell at me if it's wrong, please
 
 local MAJOR_VERSION = "LibCrayon-3.0"
-local MINOR_VERSION = tonumber(("$Revision: 43 $"):match("(%d+)")) + 90000
+local MINOR_VERSION = 100043
 
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub") end
 

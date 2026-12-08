@@ -6,7 +6,7 @@ Description: A library to convert a post-formatted string back to its original a
 License: MIT
 ]]
 
-local LibDeformat = LibStub:NewLibrary("LibDeformat-3.0", 1)
+local LibDeformat = LibStub:NewLibrary("LibDeformat-3.0", 10001)
 
 if not LibDeformat then
     return

@@ -1,5 +1,5 @@
 
-local LL = LibStub:NewLibrary("LibLatency", 2)
+local LL = LibStub:NewLibrary("LibLatency", 10002)
 if not LL then return end -- No upgrade needed
 
 -- Throttle times for separate channels

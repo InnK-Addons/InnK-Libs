@@ -26,7 +26,7 @@
 --]]
 
 local LIBRARY_VERSION_MAJOR = "ScrollSheet"
-local LIBRARY_VERSION_MINOR = 12
+local LIBRARY_VERSION_MINOR = 10012
 
 --[[-----------------------------------------------------------------
 

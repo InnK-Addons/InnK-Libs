@@ -3,7 +3,7 @@
 		A wrapper for defining classes that inherit from widgets
 --]]
 
-local Classy = LibStub:NewLibrary('Classy-1.0', 0)
+local Classy = LibStub:NewLibrary('Classy-1.0', 10000)
 if not Classy then return end
 
 function Classy:New(frameType, parentClass)

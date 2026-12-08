@@ -1,4 +1,4 @@
-local lib, oldminor = LibStub:NewLibrary("tekKonfig-Scroll", 2)
+local lib, oldminor = LibStub:NewLibrary("tekKonfig-Scroll", 10002)
 if not lib then
 	return
 end

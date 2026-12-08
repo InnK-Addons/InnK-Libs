@@ -5,7 +5,7 @@ Description: A library with common routines used by FishingBuddy and addons.
 --]]
 
 local MAJOR_VERSION = "LibFishing-1.0"
-local MINOR_VERSION = 4
+local MINOR_VERSION = 10004
 
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub") end
 

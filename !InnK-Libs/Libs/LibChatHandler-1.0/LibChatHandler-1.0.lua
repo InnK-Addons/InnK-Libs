@@ -10,7 +10,7 @@ Description: Event Model Control View (MCV) for handling chat events.
 License: LGPL v2.1
 ]]
 
-local MAJOR, MINOR = "LibChatHandler-1.0", tonumber(("$Revision: 15 $"):match("(%d+)"));
+local MAJOR, MINOR = "LibChatHandler-1.0", 10015;
 -- check if lib is already loaded and check versioning -- update as needed.
 local prevLib = LibStub:GetLibrary("LibChatHandler-1.0", 1); -- load library silently.
 local prevDelegatedEvents;
@@ -214,7 +214,7 @@ local function newChatEvent(event, ...)
     --event data
     c.GetArgs = GetArgs;
     c.GetEvent = GetEvent;
-    c.GetNumDelegate = GetNumDelegate;
+    c.GetNumDelegate = GetNumDelegates;
     c.GetDelegate = GetDelegate;
     return c;
 end
@@ -412,7 +412,9 @@ end
 local function ReadyUpgrade()
     -- restore hook
     --ChatFrame_MessageEventHandler = ChatFrame_MessageEventHandler_orig;
-    ChatFrame_OnEvent = ChatFrame_OnEvent_orig;
+    if ChatFrame_OnEvent_orig then
+        ChatFrame_OnEvent = ChatFrame_OnEvent_orig;
+    end
 end
 
 -- load hidden API

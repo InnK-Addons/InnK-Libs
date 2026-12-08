@@ -12,7 +12,7 @@
 --]]
 
 local LIBRARY_VERSION_MAJOR = "LibRevision"
-local LIBRARY_VERSION_MINOR = 1
+local LIBRARY_VERSION_MINOR = 10001
 
 --[[-----------------------------------------------------------------
 
