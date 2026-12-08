@@ -9,3 +9,4 @@
 Core.xml
 Libs.xml
 GUI.xml
+Extra.xml

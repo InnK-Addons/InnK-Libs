@@ -8,7 +8,7 @@ local AGSMW = LibStub("AceGUISharedMediaWidgets-1.0")
 
 do
 	local widgetType = "LSM30_Background"
-	local widgetVersion = 10013
+	local widgetVersion = 10014
 
 	local contentFrameCache = {}
 	local function ReturnSelf(self)
@@ -53,7 +53,7 @@ do
 				check:Hide()
 			frame.check = check
 
-			local text = frame:CreateFontString(nil,"OVERLAY","GameFontWhite")
+			local text = frame:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
 				local font, size = text:GetFont()
 				text:SetFont(font,size,"OUTLINE")
 

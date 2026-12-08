@@ -8,7 +8,7 @@ local AGSMW = LibStub("AceGUISharedMediaWidgets-1.0")
 
 do
 	local widgetType = "LSM30_Sound"
-	local widgetVersion = 20013
+	local widgetVersion = 20014
 
 	local contentFrameCache = {}
 	local function ReturnSelf(self)
@@ -68,7 +68,7 @@ do
 				speakeron:SetAllPoints(soundbutton)
 			frame.speakeron = speakeron
 
-			local text = frame:CreateFontString(nil,"OVERLAY","GameFontWhite")
+			local text = frame:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
 				text:SetPoint("TOPLEFT", check, "TOPRIGHT", 1, 0)
 				text:SetPoint("BOTTOMRIGHT", soundbutton, "BOTTOMLEFT", -2, 0)
 				text:SetJustifyH("LEFT")

@@ -30,6 +30,15 @@
 - LibTranslit-1.0, LibAnim, UTF8
 - LibGroupTalents-1.0, LibTalentQuery-1.0, LibHealComm-4.0
 - LibRangeCheck-2.0, SpellRange-1.0, LibCustomGlow-1.0
+- LibBabble-3.0 и переводы названий: LibBabble-Boss-3.0, LibBabble-Class-3.0, LibBabble-Faction-3.0, LibBabble-Inventory-3.0, LibBabble-Zone-3.0
+- Дополнения Ace3: AceTab-3.0, AceGUI-3.0-SpellLoader, LibDualSpec-1.0, LibSink-2.0
+- Ace2: AceLibrary, Deformat-2.0, Crayon-2.0 вместе с LibCrayon-3.0
+- Окна и меню: LibWindow-1.1, LibUIDropDownMenu и LibEasyMenu (1.07.7030024931), LibSimpleOptions-1.01, LibAboutPanel, tekKonfig-AboutPanel, tekKonfig-Scroll, LibButtonFacade
+- DongleStub, Dongle-1.2, AstrolabeMapMonitor
+- LibRevision, Babylonian, SelectBox, PanelScroller, ScrollSheet
+- LibItemSearch-1.0, CustomSearch-1.0, Unfit-1.0, LibDeformat-3.0
+- LibBossIDs-1.0, DRData-1.0, LibPeriodicTable-3.1, LibTradeLinks-1.0, LibQuickHealth-2.0, LibGraph-2.0
+- LibGetFrame-1.1, LibChatHandler-1.0, LibAdiEvent-1.0, LibDebug-1.0, LibJSON-1.0, LibRPC-1.0, Classy-1.0
 
 У каждой библиотеки своя лицензия, она указана в её файлах.
 
