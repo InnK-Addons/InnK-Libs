@@ -8,7 +8,7 @@ License: MIT
 ]]
 
 local MAJOR_VERSION = "LibBabble-Boss-3.0"
-local MINOR_VERSION = 100401
+local MINOR_VERSION = 100402
 
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local lib = LibStub("LibBabble-3.0"):New(MAJOR_VERSION, MINOR_VERSION)
@@ -785,6 +785,7 @@ lib:SetBaseTranslations {
 	["Zul'Lor"] = "Zul'Lor",
 	["Zul'tore"] = "Zul'tore",
 	["Zuramat the Obliterator"] = "Zuramat the Obliterator",
+	["Jaina Proudmoore"] = "Jaina Proudmoore",
 }
 
 
@@ -4973,6 +4974,11 @@ elseif GAME_LOCALE == "ruRU" then
 	["Lady Deathwhisper"] = "Леди Смертный Шепот",
 	["Lady Illucia Barov"] = "Леди Иллюсия Барова",
 	["Lady Jaina Proudmoore"] = "Леди Джайна Праудмур",
+	["Jaina Proudmoore"] = "Леди Джайна Праудмур (25 Гер)",
+	["Elem"] = "Элементон (героик)",
+	["Elfyra"] = "Эльфира",
+	["Gorelac"] = "Горе'лац",
+	["Tribute Chest"] = "Сундук с наградами",
 	["Lady Malande"] = "Леди Маланда",
 	-- ["Lady Naz'jar"] = "",
 	["Lady Sacrolash"] = "Леди Сакролаш",
@@ -5139,7 +5145,7 @@ elseif GAME_LOCALE == "ruRU" then
 	Pusillin = "Пузиллин",
 	["Pyroguard Emberseer"] = "Пиростраж Созерцатель Углей",
 	["Pyromancer Loregrain"] = "Пироман Зерно Мудрости",
-	Quagmirran = "Квагмирран",
+	Quagmirran = "Зыбун",
 	["Quartermaster Zigris"] = "Интендант Зигрис",
 	["Rage Winterchill"] = "Лютый Хлад",
 	Ragglesnout = "Круглорыл",

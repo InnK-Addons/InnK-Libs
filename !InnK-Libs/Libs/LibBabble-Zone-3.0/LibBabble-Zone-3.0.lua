@@ -8,7 +8,7 @@ License: MIT
 ]]
 
 local MAJOR_VERSION = "LibBabble-Zone-3.0"
-local MINOR_VERSION = 100402
+local MINOR_VERSION = 100403
 
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local lib = LibStub("LibBabble-3.0"):New(MAJOR_VERSION, MINOR_VERSION)
@@ -1705,9 +1705,9 @@ elseif GAME_LOCALE == "esMX" then
 }
 elseif GAME_LOCALE == "ruRU" then
 	lib:SetCurrentTranslations {
-	["TolGarod"] = "ТолГарод",
+	["TolGarod"] = "Тол'Гарод",
 	["Zort"] = "Пустота Зорта",
-	["Tol'GarotPrison"] ="Тюрьма ТолГарода",
+	["Tol'GarotPrison"] ="Тол'Гародская тюрьма",
 	-- ["Abyssal Depths"] = "",
 	["Ahn'kahet: The Old Kingdom"] = "Ан'кахет: Старое Королевство",
 	["Ahn'Qiraj"] = "Ан'Кираж",
@@ -1986,6 +1986,7 @@ elseif GAME_LOCALE == "ruRU" then
 	["Zul'Drak"] = "Зул'Драк",
 	["Zul'Farrak"] = "Зул'Фаррак",
 	["Zul'Gurub"] = "Зул'Гуруб",
+	["Tol'Garod"] = "Тол'Гарод",
 }
 elseif GAME_LOCALE == "zhCN" then
 	lib:SetCurrentTranslations {

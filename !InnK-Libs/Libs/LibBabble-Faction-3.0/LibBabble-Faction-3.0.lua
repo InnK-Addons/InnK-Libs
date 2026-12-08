@@ -8,7 +8,7 @@ License: MIT
 ]]
 
 local MAJOR_VERSION = "LibBabble-Faction-3.0"
-local MINOR_VERSION = 100112
+local MINOR_VERSION = 100113
 
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local lib = LibStub("LibBabble-3.0"):New(MAJOR_VERSION, MINOR_VERSION)
@@ -546,7 +546,7 @@ elseif GAME_LOCALE == "ruRU" then
 	["Booty Bay"] = "Пиратская бухта",
 	["Brood of Nozdormu"] = "Род Ноздорму",
 	["Cenarion Circle"] = "Круг Кенария",
-	["Cenarion Expedition"] = "Экспедиция Ценариона",
+	["Cenarion Expedition"] = "Кенарийская экспедиция",
 	["Darkmoon Faire"] = "Ярмарка Новолуния",
 	["Darkspear Trolls"] = "Тролли Черного Копья",
 	Darnassus = "Дарнас",
@@ -601,8 +601,8 @@ elseif GAME_LOCALE == "ruRU" then
 	["The Scale of the Sands"] = "Песчаная Чешуя",
 	["The Scryers"] = "Провидцы",
 	["The Sha'tar"] = "Ша'тар",
-	["The Silver Covenant"] = "Серебряный Союз",
-	["The Sons of Hodir"] = "Сыновья Ходира",
+	["The Silver Covenant"] = "Серебряный союз",
+	["The Sons of Hodir"] = "Сыны Ходира",
 	["The Sunreavers"] = "Похитители солнца",
 	["The Taunka"] = "Таунка",
 	["The Violet Eye"] = "Аметистовое Око",
@@ -620,6 +620,10 @@ elseif GAME_LOCALE == "ruRU" then
 	["Winterfin Retreat"] = "Холодный Плавник",
 	["Wintersaber Trainers"] = "Укротители ледопардов",
 	["Zandalar Tribe"] = "Племя Зандалар",
+	Golden_Scorpid = "Золотой Скорпид",
+	Korkron_Battalion = "Батальон Кор'крона",
+	Peppa = "Пеплоусты Карабора",
+	Seventh_Legion = "Седьмой легион",
 }
 elseif GAME_LOCALE == "zhCN" then
 	lib:SetCurrentTranslations {

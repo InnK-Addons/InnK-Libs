@@ -39,9 +39,7 @@
 	<Script file="Libs\AceTab-3.0\AceTab-3.0.lua"/>
 	<Include file="Libs\LibUIDropDownMenu\LibUIDropDownMenu.xml"/>
 	<Script file="Libs\LibBossIDs-1.0\LibBossIDs-1.0.lua"/>
-	<Script file="Libs\LibQuickHealth-2.0\LibQuickHealth-2.0.lua"/>
 	<Script file="Libs\LibSimpleOptions-1.01\LibSimpleOptions-1.01.lua"/>
-	<Script file="Libs\LibButtonFacade\LibButtonFacade.lua"/>
 	<Script file="Libs\DRData-1.0\DRData-1.0.lua"/>
 	<Script file="Libs\LibDeformat-3.0\LibDeformat-3.0.lua"/>
 	<Script file="Libs\LibAdiEvent-1.0\LibAdiEvent-1.0.lua"/>

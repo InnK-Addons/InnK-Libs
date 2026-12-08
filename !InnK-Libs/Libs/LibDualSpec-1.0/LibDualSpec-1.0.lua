@@ -31,7 +31,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 --]]
 
-local MAJOR, MINOR = "LibDualSpec-1.0", 10017
+local MAJOR, MINOR = "LibDualSpec-1.0", 10018
 assert(LibStub, MAJOR.." requires LibStub")
 local lib, minor = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
@@ -68,6 +68,10 @@ local upgrades = lib.upgrades
 local AceDB3 = LibStub('AceDB-3.0', true)
 local AceDBOptions3 = LibStub('AceDBOptions-3.0', true)
 local AceConfigRegistry3 = LibStub('AceConfigRegistry-3.0', true)
+
+local function GetNumTalentGroups()
+	return C_GlobalStorage.GetVar("ASMSG_SPEC_INFO") and C_Talent.GetNumTalentGroups() or 0
+end
 
 -- ----------------------------------------------------------------------------
 -- Localization
@@ -129,7 +133,7 @@ function mixin:SetDualSpecEnabled(enabled)
 	db.enabled = not not enabled
 
 	local currentProfile = self:GetCurrentProfile()
-	for i = 1, C_Talent.GetNumTalentGroups() do
+	for i = 1, GetNumTalentGroups() do
 		-- nil out entries on disable, set nil entries to the current profile on enable
 		db[i] = enabled and (db[i] or currentProfile) or nil
 	end
@@ -153,7 +157,7 @@ end
 -- @name enhancedDB:SetDualSpecProfile
 function mixin:SetDualSpecProfile(profileName, spec)
 	spec = spec or lib.currentSpec
-	if spec < 1 or spec > C_Talent.GetNumTalentGroups() then return end
+	if spec < 1 or spec > GetNumTalentGroups() then return end
 
 	registry[self].db.char[spec] = profileName
 	self:CheckDualSpecState()
@@ -194,7 +198,7 @@ local function UpgradeDatabase(target)
 
 	local db = target:GetNamespace(MAJOR, true)
 	if db and db.char.profile then
-		for i = 1, C_Talent.GetNumTalentGroups() do
+		for i = 1, GetNumTalentGroups() do
 			if i == lib.currentSpec then
 				db.char[i] = target:GetCurrentProfile()
 			else
@@ -211,8 +215,8 @@ function lib:OnProfileDeleted(event, target, profileName)
 	local db = registry[target].db.char
 	if not db.enabled then return end
 
-	for i = 1, C_Talent.GetNumTalentGroups() do
-		if db[i] == profileName then
+	for i, name in pairs(db) do
+		if type(i) == "number" and name == profileName then
 			db[i] = target:GetCurrentProfile()
 		end
 	end
@@ -365,14 +369,19 @@ end
 -- ----------------------------------------------------------------------------
 
 local function eventHandler(self, event)
-	lib.currentSpec = C_Talent.GetActiveTalentGroup() or 0
-
 	if event == "PLAYER_LOGIN" then
 		self:UnregisterEvent(event)
-		self:RegisterEvent("PLAYER_TALENT_UPDATE")
+		self:RegisterCustomEvent("PLAYER_TALENT_UPDATE_EX")
 	end
 
-	for i = 1, C_Talent.GetNumTalentGroups() do
+	local numGroups = GetNumTalentGroups()
+	if numGroups == 0 then return end
+
+	local currentSpec = C_Talent.GetActiveTalentGroup() or 0
+	if currentSpec == lib.currentSpec and options["specProfile" .. numGroups] then return end
+	lib.currentSpec = currentSpec
+
+	for i = 1, numGroups do
 		if not options["specProfile" .. i] then
 			local specName = L_SPEC_NAME[i]
 			options["specProfile" .. i] = {
