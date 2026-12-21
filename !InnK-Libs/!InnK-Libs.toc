@@ -5,8 +5,13 @@
 ## Author: InnK-Addons
 ## Version: 1.3.1
 ## X-Category: Library
+## SavedVariablesPerCharacter: InnKLibsWelcomeAt
 
 Core.xml
 Libs.xml
 GUI.xml
 Extra.xml
+
+InnK\ChatIcons.lua
+InnK\Chat.lua
+InnK\Welcome.lua
