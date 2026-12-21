@@ -6,18 +6,21 @@ local groups = {
 	EMOTE = true, TEXT_EMOTE = true,
 }
 
-local function Decorate(text, wim)
+local function Decorate(text, source)
 	if type(text) ~= "string" then return text end
 	local start = text:find("|Hplayer:", 1, true)
 	if not start then return text end
 
 	local sender
-	if wim then
+	if source == "WIM" then
 		sender = text:match("^|Hplayer:([^:|]+):%d+|h", start)
 	else
 		local name, group, target = text:match("^|Hplayer:([^:|]+):%-?%d+:([A-Z_]+)([^|]*)|h", start)
-		if not groups[group] or (target ~= "" and target:sub(1, 1) ~= ":") then return text end
-		sender = name
+		if groups[group] and (target == "" or target:sub(1, 1) == ":") then
+			sender = name
+		elseif source == "ElvUI" then
+			sender = text:match("^|Hplayer:([^:|]+):%-?%d+:%d+|h", start)
+		end
 	end
 
 	local icon = Chat.GetIcon(sender)
@@ -49,7 +52,7 @@ local function ConnectElvUI()
 	local chat = engine and engine.Chat
 	if not chat or elvChat then return end
 	if type(chat.AddPluginMessageFilter) == "function" then
-		chat:AddPluginMessageFilter(Decorate)
+		chat:AddPluginMessageFilter(function(text) return Decorate(text, "ElvUI") end)
 	elseif type(chat.AddPluginIcons) == "function" then
 		chat:AddPluginIcons(Chat.GetIcon)
 	else
@@ -70,7 +73,7 @@ events:SetScript("OnEvent", function(self, event, addon)
 	self:UnregisterAllEvents()
 	ConnectElvUI()
 	if WIM and type(WIM.RegisterStringModifier) == "function" then
-		WIM.RegisterStringModifier(function(text) return Decorate(text, true) end)
+		WIM.RegisterStringModifier(function(text) return Decorate(text, "WIM") end)
 	end
 	if elvChat and elvChat.Initialized then return end
 	HookChatFrames()
