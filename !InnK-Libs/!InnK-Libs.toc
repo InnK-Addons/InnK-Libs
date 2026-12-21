@@ -3,7 +3,7 @@
 ## Notes: Shared libraries for Sirus addons
 ## Notes-ruRU: Общие библиотеки для аддонов Sirus
 ## Author: InnK-Addons
-## Version: 1.4.0
+## Version: 1.4.1
 ## X-Category: Library
 ## SavedVariablesPerCharacter: InnKLibsWelcomeAt
 
