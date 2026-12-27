@@ -1,487 +1,547 @@
+-- DRData-1.0 by Mayen (BSD License)
 local major = "DRData-1.0"
-local minor = 11003
+local minor = 11037
 assert(LibStub, string.format("%s requires LibStub.", major))
 
 local Data = LibStub:NewLibrary(major, minor)
 if( not Data ) then return end
 
 local L = {
-	["Banish"] = "Banish",
-	["Charge"] = "Charge",
-	["Cheap Shot"] = "Cheap Shot",
-	["Controlled stuns"] = "Controlled stuns",
+	["Roots"] = "Roots",
+	["Stuns"] = "Stuns",
 	["Cyclone"] = "Cyclone",
 	["Disarms"] = "Disarms",
-	["Disorients"] = "Disorients",
-	["Entrapment"] = "Entrapment",
+	["Mesmerizes"] = "Mesmerizes",
+	["Mesmerizes (short)"] = "Mesmerizes (short)",
 	["Fears"] = "Fears",
 	["Horrors"] = "Horrors",
 	["Mind Control"] = "Mind Control",
-	["Random roots"] = "Random roots",
-	["Random stuns"] = "Random stuns",
-	["Controlled roots"] = "Controlled roots",
-	["Scatter Shot"] = "Scatter Shot",
+	["Stuns (short)"] = "Stuns (short)",
 	["Silences"] = "Silences",
-	["Hibernate"] = "Hibernate",
 	["Taunts"] = "Taunts",
-	["Dragonbreath"] = "Dragon`s Breath",
+	["Roots (short)"] = "Roots (short)",
+	["Knockbacks"] = "Knockbacks",
+	["Incapacitates"] = "Incapacitates",
 }
 
-if GetLocale() == "frFR" then
-	L["Banish"] = "Bannissement"
-	L["Charge"] = "Charge"
-	L["Cheap Shot"] = "Coup bas"
-	L["Controlled stuns"] = "Etourdissements contrôlés"
+local locale = GetLocale()
+if locale == "esES" or locale == "esMX" then
+	L["Cyclone"] = "Ciclón"
+	L["Disarms"] = "Desarmes"
+	L["Fears"] = "Miedos"
+	L["Horrors"] = "Horrores"
+	L["Knockbacks"] = "Derribos"
+	L["Mesmerizes"] = "Hipnotizaciones"
+	L["Mesmerizes (short)"] = "Hipnotizaciones (cortas)"
+	L["Mind Control"] = "Control Mental"
+	L["Roots"] = "Raíces"
+	L["Roots (short)"] = "Raíces (cortas)"
+	L["Silences"] = "Silencios"
+	L["Stuns"] = "Aturdimientos"
+	L["Stuns (short)"] = "Aturdimientos (cortos)"
+	L["Taunts"] = "Provocaciones"
+elseif locale == "frFR" then
 	L["Cyclone"] = "Cyclone"
 	L["Disarms"] = "Désarmements"
-	L["Disorients"] = "Désorientations"
-	L["Entrapment"] = "Piège"
 	L["Fears"] = "Peurs"
 	L["Horrors"] = "Horreurs"
+	L["Knockbacks"] = "Projections"
+	L["Mesmerizes"] = "Désorientations"
+	L["Mesmerizes (short)"] = "Désorientations (courtes)"
 	L["Mind Control"] = "Contrôle mental"
-	L["Random roots"] = "Immobilisations aléatoires"
-	L["Random stuns"] = "Etourdissemensts aléatoires"
-	L["Controlled roots"] = "Immobilisations contrôlées"
-	L["Scatter Shot"] = "Flèche de dispersion"
+	L["Roots"] = "Immobilisations"
+	L["Roots (short)"] = "Immobilisations (courtes)"
 	L["Silences"] = "Silences"
-	L["Hibernate"] = "Hibernation"
+	L["Stuns"] = "Etourdissements"
+	L["Stuns (short)"] = "Etourdissements (courts)"
 	L["Taunts"] = "Provocations"
+elseif locale == "ruRU" then
+	L["Roots"] = "Обездвиживание"
+	L["Stuns"] = "Оглушение"
+	L["Cyclone"] = "Смерч"
+	L["Disarms"] = "Разоружение"
+	L["Mesmerizes"] = "Дезориентация"
+	L["Mesmerizes (short)"] = "Краткая дезориентация"
+	L["Fears"] = "Страх"
+	L["Horrors"] = "Ужас"
+	L["Mind Control"] = "Контроль над разумом"
+	L["Stuns (short)"] = "Краткое оглушение"
+	L["Silences"] = "Немота"
+	L["Taunts"] = "Провокация"
+	L["Roots (short)"] = "Краткое обездвиживание"
+	L["Knockbacks"] = "Отбрасывание"
+	L["Incapacitates"] = "Паралич"
+elseif locale == "zhTW" then
+	L["Cyclone"] = "颶風術"
+	L["Disarms"] = "繳械"
+	L["Fears"] = "恐懼"
+	L["Horrors"] = "恐慌"
+	L["Knockbacks"] = "擊退"
+	L["Mesmerizes"] = "迷惑"
+	L["Mesmerizes (short)"] = "迷惑(短)"
+	L["Mind Control"] = "心靈控制"
+	L["Roots"] = "定身"
+	L["Roots (short)"] = "定身(短)"
+	L["Silences"] = "沉默"
+	L["Stuns"] = "昏迷"
+	L["Stuns (short)"] = "昏迷(短)"
+	L["Taunts"] = "嘲諷"
+
 end
 
--- How long before DR resets
--- While everyone will tell you it's 15 seconds, it's actually 16 - 20 seconds with 18 being a decent enough average
-Data.RESET_TIME = 18
+-- How long before DR resets ?
+Data.resetTimes = {
+	-- The official delay is 15 seconds, but the server only checks this every 5 seconds, so it
+	-- actually ranges from 15 to 20 seconds, 18 is a good average.
+	default   = 18,
+	-- Knockbacks are a special case
+	knockback = 10,
+}
+Data.RESET_TIME = Data.resetTimes.default
 
--- List of spellID -> DR category
-Data.spells = {
+-- Successives diminished durations
+Data.diminishedDurations = {
+	-- Decreases by 50%, immune at the 4th application
+	default   = { 0.50, 0.25 },
+	-- Decreases by 35%, immune at the 5th application
+	taunt     = { 0.65, 0.42, 0.27 },
+	-- Immediately immune
+	knockback = {},
+}
+
+-- Spells and providers by categories
+--[[ Generic format:
+	category = {
+		-- When the debuff and the spell that applies it are the same:
+		debuffId = true
+		-- When the debuff and the spell that applies it differs:
+		debuffId = spellId
+		-- When several spells applies the debuff:
+		debuffId = {spellId1, spellId2, ...}
+	}
+--]]
+local spellsAndProvidersByCategory = {
+-- Mists of Pandaria categories
+-- See http://us.battle.net/wow/en/forum/topic/10195910192
+
 	--[[ TAUNT ]]--
-	-- Taunt (Warrior)
-	[355] = "taunt",
-	-- Taunt (Pet)
-	[53477] = "taunt",
-	-- Mocking Blow
-	[694] = "taunt",
-	-- Growl (Druid)
-	[6795] = "taunt",
-	-- Dark Command
-	[56222] = "taunt",
-	-- Hand of Reckoning
-	[62124] = "taunt",
-	-- Righteous Defense
-	[31790] = "taunt",
-	-- Distracting Shot
-	[20736] = "taunt",
-	-- Challenging Shout
-	[1161] = "taunt",
-	-- Challenging Roar
-	[5209] = "taunt",
-	-- Death Grip
-	[49560] = "taunt",
-	-- Challenging Howl
-	[59671] = "taunt",
-	-- Angered Earth
-	[36213] = "taunt",
-	
-	-- Hungering Cold
-	[49203] = "disorient",
-	
-	-- Sap
-	[6770] = "disorient",
-	[2070] = "disorient",
-	[11297] = "disorient",
-	[51724] = "disorient",
+	taunt = {
+		-- WotLK spells without a MoP counterpart
+		[694] = true, [1161] = true, [5209] = true, [31790] = true, [53477] = true, [59671] = true,
+		-- Death Knight
+		[ 56222] = true, -- Dark Command
+		[ 57603] = true, -- Death Grip
+		-- I have also seen these two spellIDs used for the Death Grip debuff in MoP.
+		-- I have not seen the first one here in any of my MoP testing, but it may still be valid.
+		[ 49560] = true, -- Death Grip
+		[ 51399] = true, -- Death Grip
+		-- Druid
+		[  6795] = true, -- Growl
+		-- Hunter
+		[ 20736] = true, -- Distracting Shot
+		-- Monk
+		[116189] = 115546, -- Provoke
+		[118635] = 115546, -- Provoke via the Black Ox Statue -- NEED TESTING
+		[118585] = 115543, -- Leer of the Ox -- NEED TESTING
+		-- Paladin
+		[ 62124] = true, -- Reckoning
+		-- Warlock
+		[ 17735] = true, -- Suffering (Voidwalker)
+		-- Warrior
+		[   355] = true, -- Taunt
+		-- Shaman
+		[ 36213] = true, -- Angered Earth (Earth Elemental)
+	},
 
-	-- Dragon's Breath
-	[31661] = "dragonbreath",
-	[33041] = "dragonbreath",
-	[33042] = "dragonbreath",
-	[33043] = "dragonbreath",
-	[42949] = "dragonbreath",
-	[42950] = "dragonbreath",
+	--[[ MESMERIZES ]]--
+	-- Note: reuse the previously-used "disorient" category to avoid breaking addons
+	-- cf. http://us.battle.net/wow/en/forum/topic/10195910192#4
+	disorient = {
+		-- WotLK spells without a MoP counterpart
+		[14308] = true, [14309] = true, [49203] = true, [60210] = true,
+		-- Druid
+		[  2637] = true, -- Hibernate
+		[18657] = true, [18658] = true,
+		-- Hunter
+		[  3355] = {1499, 60192}, -- Freezing Trap
+		[ 19386] = true, -- Wyvern Sting
+		[24132] = true, [24133] = true, [27068] = true, [49011] = true, [49012] = true,
+		-- Mage
+		[   118] = true, -- Polymorph
+		[12824] = true, [12825] = true, [12826] = true,
+		[ 28272] = true, -- Polymorph (pig)
+		[ 28271] = true, -- Polymorph (turtle)
+		[ 61305] = true, -- Polymorph (black cat)
+		[ 61025] = true, -- Polymorph (serpent) -- FIXME: gone ?
+		[ 61721] = true, -- Polymorph (rabbit)
+		[ 61780] = true, -- Polymorph (turkey)
+		[ 82691] = true, -- Ring of Frost
+		-- Monk
+		[115078] = true, -- Paralysis
+		-- Paladin
+		[ 20066] = true, -- Repentance
+		-- Priest
+		[  9484] = true, -- Shackle Undead
+		[9485] = true, [10955] = true,
+		-- Rogue
+		[  1776] = true, -- Gouge
+		[  6770] = true, -- Sap
+		[2070] = true, [11297] = true, [51724] = true,
+		-- Shaman
+		[ 76780] = true, -- Bind Elemental
+		[ 51514] = true, -- Hex
+		-- Warlock
+		[   710] = true, -- Banish -- Glyph of Crimson Banish ?
+		[18647] = true,
+		-- Pandaren
+		[107079] = true, -- Quaking Palm
+	},
 
-	-- Gouge
-	[1776] = "disorient",
-		
-	-- Hex (Guessing)
-	[51514] = "disorient",
-	
-	-- Shackle
-	[9484] = "disorient",
-	[9485] = "disorient",
-	[10955] = "disorient",
-	
-	-- Polymorph
-	[118] = "disorient",
-	[12824] = "disorient",
-	[12825] = "disorient",
-	[28272] = "disorient",
-	[28271] = "disorient",
-	[12826] = "disorient",
-	[61305] = "disorient",
-	[61025] = "disorient",
-	[61721] = "disorient",
-	[61780] = "disorient",
-	
-	-- Freezing Trap
-	[3355] = "disorient",
-	[14308] = "disorient",
-	[14309] = "disorient",
-	
-	-- Freezing Arrow
-	[60210] = "disorient",
+	--[[ SHORT MESMERIZES ]]--
+	-- Note: this category does not share diminishing returns with the above Mesmerize category.
+	-- Called "Mesmerize". http://us.battle.net/wow/en/forum/topic/10195910192#4
+	shortdisorient = {
+		-- Druid
+		[    99] = true, -- Disorienting Roar (talent)
+		-- Hunter
+		[ 19503] = true, -- Scatter Shot
+		-- Mage
+		[ 31661] = true, -- Dragon's Breath
+		[33041] = true, [33042] = true, [33043] = true, [42949] = true, [42950] = true,
+		-- Monk
+		[123393] = true, -- Breath of Fire (Glyphed)
+		-- Priest
+		[ 88625] = true, -- Holy Word: Chastise
+	},
 
-	-- Wyvern Sting
-	[19386] = "disorient",
-	[24132] = "disorient",
-	[24133] = "disorient",
-	[27068] = "disorient",
-	[49011] = "disorient",
-	[49012] = "disorient",
-	
-	-- Repentance
-	[20066] = "disorient",
-		
 	--[[ SILENCES ]]--
-	-- Nether Shock
-	[53588] = "silence",
-	[53589] = "silence",
-	
-	-- Garrote
-	[1330] = "silence",
+	-- cf. http://us.battle.net/wow/en/forum/topic/10195910192#6
+	silence = {
+		-- WotLK spells without a MoP counterpart
+		[18425] = true, [18469] = true, [18498] = true, [19244] = true, [19647] = true,
+		[53588] = true, [53589] = true, [63529] = true,
+		-- Sirus
+		[375001] = true,
+		[316420] = true,
+		-- Death Knight
+		[ 47476] = true, -- Strangulate
+		[49913] = true, [49914] = true, [49915] = true, [49916] = true,
+		-- Druid
+		[114237] = true, -- Glyph of Fae Silence
+		-- Hunter
+		[ 34490] = true, -- Silencing Shot
+		-- Mage
+		[102051] = true, -- Frostjaw
+		[ 55021] = true, -- Counterspell
+		-- Monk
+		[137460] = 116844, -- Ring of Peace (Silence effect)
+		[116709] = 116705, -- Spear Hand Strike
+		-- Paladin
+		[ 31935] = true, -- Avenger's Shield
+		-- Priest
+		[ 15487] = true, -- Silence
+		-- Rogue
+		[  1330] = true, -- Garrote
+		-- Warlock
+		[ 24259] = 19647, -- Spell Lock (Fel Hunter)
+		[115782] = 115781, -- Optical Blast (Observer)
+		-- Blood Elf
+		[ 25046] = true, -- Arcane Torrent (Energy version)
+		[ 28730] = true, -- Arcane Torrent (Mana version)
+		[ 50613] = true, -- Arcane Torrent (Runic power version)
+		[ 69179] = true, -- Arcane Torrent (Rage version)
+		[ 80483] = true, -- Arcane Torrent (Focus version)
+	},
 
-    -- Arcane Torrent
-    [375001 ] = "silence",
-
-    -- Arcane Torrent
-    [316420] = "silence",
-	
-	-- Silence
-	[15487] = "silence",
-
-	-- Silencing Shot
-	[34490] = "silence",
-
-	-- Improved Kick
-	[18425] = "silence",
-
-	-- Improved Counterspell
-	[18469] = "silence",
-	
-	-- Spell Lock
-	[19244] = "silence",
-	[19647] = "silence",
-	
-	-- Shield of the Templar
-	[63529] = "silence",
-	
-	-- Strangulate
-	[47476] = "silence",
-	[49913] = "silence",
-	[49914] = "silence",
-	[49915] = "silence",
-	[49916] = "silence",
-	
-	-- Gag Order (Warrior talent)
-	[18498] = "silence",
-	
 	--[[ DISARMS ]]--
-	-- Snatch
-	[53542] = "disarm",
-	[53543] = "disarm",
-	
-	-- Dismantle
-	[51722] = "disarm",
-	
-	-- Disarm
-	[676] = "disarm",
-	
-	-- Chimera Shot - Scorpid
-	[53359] = "disarm",
-	
-	-- Psychic Horror (Disarm effect)
-	[64058] = "disarm",
-	
+	-- cf. http://us.battle.net/wow/en/forum/topic/10195910192#7
+	disarm = {
+		-- WotLK spells without a MoP counterpart
+		[53359] = true, [53542] = true, [53543] = true,
+		-- Hunter
+		[ 50541] = true, -- Clench (Scorpid pet)
+		[ 91644] = true, -- Snatch (Bird of Prey pet)
+		-- Monk
+		[117368] =   true, -- Grapple Weapon
+		[126458] =   true, -- Grapple Weapon (Symbiosis)
+		[137461] = 116844, -- Ring of Peace (Disarm effect)
+		-- Priest
+		[ 64058] = true, -- Psychic Horror (Disarm effect)
+		-- Rogue
+		[ 51722] = true, -- Dismantle
+		-- Warlock
+		[118093] = true, -- Disarm (Voidwalker/Voidlord)
+		-- Warrior
+		[   676] = true, -- Disarm
+	},
+
 	--[[ FEARS ]]--
-	-- Blind
-	[2094] = "fear",
+	-- cf. http://us.battle.net/wow/en/forum/topic/10195910192#5
+	fear = {
+		-- Druid
+		[113004] = true, -- Intimidating Roar (Symbiosis)
+		[113056] = true, -- Intimidating Roar (Symbiosis)
+		-- Hunter
+		[  1513] = true, -- Scare Beast
+		[14326] = true, [14327] = true,
+		-- Paladin
+		[105421] = true, -- Blinding Light
+		[ 10326] = true, -- Turn Evil
+		[145067] = true, -- Turn Evil (Evil is a Point of View)
+		-- Priest
+		[  8122] = true, -- Psychic Scream
+		[8124] = true, [10888] = true, [10890] = true,
+		[113792] = true, -- Psychic Terror (Psyfiend)
+		-- Rogue
+		[  2094] = true, -- Blind
+		-- Warlock
+		[  5782] = true, -- Fear
+		[6213] = true, [6215] = true,
+		[118699] = 5782, -- Fear -- new SpellID in MoP, Blood Fear uses same ID
+		[  5484] = true, -- Howl of Terror
+		[17928] = true,
+		[115268] = true, -- Mesmerize (Shivarra)
+		[  6358] = true, -- Seduction (Succubus)
+	--	[104045] = true, -- Sleep (Metamorphosis) -- FIXME: verify this is the correct category
+		-- Warrior
+		[  5246] = true, -- Intimidating Shout (main target)
+		[ 20511] = true, -- Intimidating Shout (secondary targets)
+	},
 
-	-- Fear (Warlock)
-	[5782] = "fear",
-	[6213] = "fear",
-	[6215] = "fear",
-	
-	-- Seduction (Pet)
-	[6358] = "fear",
-	
-	-- Howl of Terror
-	[5484] = "fear",
-	[17928] = "fear",
+	--[[ STUNS ]]--
+	-- cf. http://us.battle.net/wow/en/forum/topic/10195910192#3
+	ctrlstun = {
+		-- WotLK spells without a MoP counterpart
+		[2812] = true, [12809] = true, [19577] = true, [20252] = true, [25274] = true, [30153] = true,
+		[30195] = true, [30197] = true, [46968] = true, [47481] = true, [47995] = true, [50518] = true,
+		[53558] = true, [53559] = true, [53560] = true, [53561] = true, [53562] = true, [58861] = true,
+		[60995] = true,
+		-- Sirus
+		[375039] = true,
+		[374994] = true,
+		[375010] = true,
+		-- Death Knight
+		[108194] = true, -- Asphyxiate
+		[ 91800] = true, -- Gnaw (Ghoul)
+		[ 91797] = true, -- Monstrous Blow (Dark Transformation Ghoul)
+		[115001] = true, -- Remorseless Winter
+		-- Druid
+		[102795] = true, -- Bear Hug
+		[ 22570] = true, -- Maim
+		[49802] = true,
+		[  5211] = true, -- Mighty Bash
+		[6798] = true, [8983] = true,
+		[  9005] = true, -- Pounce
+		[9823] = true, [9827] = true, [27006] = true, [49803] = true,
+		[102546] = true, -- Pounce (Incarnation)
+		[113801] = true, -- Bash (treants in feral spec) (Bugged by blizzard - it instantly applies all 3 levels of DR right now, making any target instantly immune to ctrlstuns)
+		-- Hunter
+		[117526] = 109248, -- Binding Shot
+		[ 24394] = 19577, -- Intimidation
+		[ 90337] = true, -- Bad Manner (Monkey pet)
+		[126246] = true, -- Lullaby (Crane pet)
+		[126423] = true, -- Petrifying Gaze (Basilisk pet)
+		[126355] = true, -- Quill (Porcupine pet)
+		[ 56626] = true, -- Sting (Wasp pet)
+		[ 50519] = true, -- Sonic Blast (Bat pet)
+		[53564] = true, [53565] = true, [53566] = true, [53567] = true, [53568] = true,
+		[ 96201] = true, -- Web Wrap (Shale Spider pet)
+		-- Mage
+		[118271] = true, -- Combustion
+		[ 44572] = true, -- Deep Freeze
+		-- Monk
+		[119392] =   true, -- Charging Ox Wave
+		[122242] = 122057, -- Clash
+		[120086] = 113656, -- Fists of Fury
+		[119381] =   true, -- Leg Sweep
+		-- Paladin
+		[115752] = true, -- Blinding Light (Glyphed)
+		[   853] = true, -- Hammer of Justice
+		[5588] = true, [5589] = true, [10308] = true,
+		[110698] = true, -- Hammer of Justice (Symbiosis)
+		[119072] = true, -- Holy Wrath
+		[105593] = true, -- Fist of Justice
+		-- Rogue
+		[  1833] = true, -- Cheap Shot
+		[   408] = true, -- Kidney Shot
+		[8643] = true,
+		-- Shaman
+		[118345] = true, -- Pulverize (Primal Earth Elemental)
+		[118905] = true, -- Static Charge (Capacitor Totem)
+		-- Warlock
+		[ 89766] = true, -- Axe Toss (Felguard)
+		[ 30283] = true, -- Shadowfury
+		[30413] = true, [30414] = true, [47846] = true, [47847] = true,
+		[ 22703] = 1122, -- Summon Infernal
+		-- Warrior
+		[132168] = true, -- Shockwave
+		[132169] = true, -- Storm Bolt
+		-- Tauren
+		[ 20549] = true, -- War Stomp
+	},
 
-	-- Psychic scream
-	[8122] = "fear",
-	[8124] = "fear",
-	[10888] = "fear",
-	[10890] = "fear",
-	
-	-- Scare Beast
-	[1513] = "fear",
-	[14326] = "fear",
-	[14327] = "fear",
-	
-	-- Turn Evil
-	[10326] = "fear",
-	
-	-- Intimidating Shout
-	[5246] = "fear",
-	
-
-	--[[ CONTROL STUNS ]]--
-	-- Intercept (Felguard)
-    [25274] = "ctrlstun",
-    [30153] = "ctrlstun",
-    [30195] = "ctrlstun",
-    [30197] = "ctrlstun",
-    [47995] = "ctrlstun",
-
-    -- Wolf stuns (shaman pets)
-    [58861] = "ctrlstun",
-
-    -- Ravage
-    [50518] = "ctrlstun",
-    [53558] = "ctrlstun",
-    [53559] = "ctrlstun",
-    [53560] = "ctrlstun",
-    [53561] = "ctrlstun",
-    [53562] = "ctrlstun",
-
-    -- Sonic Blast
-    [50519] = "ctrlstun",
-    [53564] = "ctrlstun",
-    [53565] = "ctrlstun",
-    [53566] = "ctrlstun",
-    [53567] = "ctrlstun",
-    [53568] = "ctrlstun",
-
-    -- Concussion Blow
-    [12809] = "ctrlstun",
-
-    -- Shockwave
-    [46968] = "ctrlstun",
-
-    -- Hammer of Justice
-    [853] = "ctrlstun",
-    [5588] = "ctrlstun",
-    [5589] = "ctrlstun",
-    [10308] = "ctrlstun",
-
-    -- Bash
-    [5211] = "ctrlstun",
-    [6798] = "ctrlstun",
-    [8983] = "ctrlstun",
-
-    -- Intimidation
-    [19577] = "ctrlstun",
-
-    -- Maim
-    [22570] = "ctrlstun",
-    [49802] = "ctrlstun",
-
-    -- Kidney Shot
-    [408] = "ctrlstun",
-    [8643] = "ctrlstun",
-
-    -- Табуретка
-    [375039] = "ctrlstun",
-    [374994] = "ctrlstun",
-    [375010] = "ctrlstun",
-
-
-    -- Intercept
-    [20252] = "ctrlstun",
-
-    -- Deep Freeze
-    [44572] = "ctrlstun",
-
-    -- Shadowfury
-    [30283] = "ctrlstun",
-    [30413] = "ctrlstun",
-    [30414] = "ctrlstun",
-	[47846] = "ctrlstun",
-    [47847] = "ctrlstun",
-
-    -- Holy Wrath
-    [2812] = "ctrlstun",
-
-    -- Inferno Effect
-    [22703] = "ctrlstun",
-
-    -- Demon Charge
-    [60995] = "ctrlstun",
-
-    -- Gnaw (Ghoul)
-    [47481] = "ctrlstun",
-	
-	--[[ RANDOM STUNS ]]--
-	-- Impact
-	[12355] = "rndstun",
-
-	-- Stoneclaw Stun
-	[39796] = "rndstun",
-	
-	-- Seal of Justice
-	[20170] = "rndstun",
-	
-	-- Revenge Stun
-	[12798] = "rndstun",
-	
-	--[[ CYCLONE ]]--
-	-- Cyclone
-	[33786] = "cyclone",
-	
 	--[[ ROOTS ]]--
-	-- Freeze (Water Elemental)
-	[33395] = "ctrlroot",
-	
-	-- Pin (Crab)
-	[50245] = "ctrlroot",
-	[53544] = "ctrlroot",
-	[53545] = "ctrlroot",
-	[53546] = "ctrlroot",
-	[53547] = "ctrlroot",
-	[53548] = "ctrlroot",	
-	
-	-- Frost Nova
-	[122] = "ctrlroot",
-	[865] = "ctrlroot",
-	[6131] = "ctrlroot",
-	[10230] = "ctrlroot",
-	[27088] = "ctrlroot",
-	[42917] = "ctrlroot",
-	
-	-- Entangling Roots
-	[339] = "ctrlroot",
-	[1062] = "ctrlroot",
-	[5195] = "ctrlroot",
-	[5196] = "ctrlroot",
-	[9852] = "ctrlroot",
-	[9853] = "ctrlroot",
-	[26989] = "ctrlroot",
-	[53308] = "ctrlroot",
-	
-	-- Nature's Grasp (Uses different spellIDs than Entangling Roots for the same spell)
-	[19970] = "ctrlroot",
-	[19971] = "ctrlroot",
-	[19972] = "ctrlroot",
-	[19973] = "ctrlroot",
-	[19974] = "ctrlroot",
-	[19975] = "ctrlroot",
-	[27010] = "ctrlroot",
-	[53313] = "ctrlroot",
-	
-	-- Earthgrab (Storm, Earth and Fire talent)
-	[8377] = "ctrlroot",
-	[31983] = "ctrlroot",
+	-- cf. http://us.battle.net/wow/en/forum/topic/10195910192#2
+	ctrlroot = {
+		-- WotLK spells without a MoP counterpart
+		[8377] = true, [31983] = true,
+		-- Death Knight
+		[ 96294] = true, -- Chains of Ice (Chilblains Root)
+		-- Druid
+		[   339] = true, -- Entangling Roots
+		[1062] = true, [5195] = true, [5196] = true, [9852] = true, [9853] = true, [26989] = true, [53308] = true,
+		[113275] = true, -- Entangling Roots (Symbiosis)
+		[ 19975] = true, -- Nature's Grasp (Uses different spellIDs than Entangling Roots for the same spell)
+		[19970] = true, [19971] = true, [19972] = true, [19973] = true, [19974] = true, [27010] = true, [53313] = true,
+		[102359] = true, -- Mass Entanglement (talent)
+		-- Hunter
+		[ 53148] = 61685, -- Charge (Tenacity pet)
+		[ 50245] = true, -- Pin (Crab)
+		[53544] = true, [53545] = true, [53546] = true, [53547] = true, [53548] = true,
+		[  4167] = true, -- Web (Spider)
+		[ 54706] = true, -- Venom Web Spray (Silithid)
+		[55505] = true, [55506] = true, [55507] = true, [55508] = true, [55509] = true,
+		[ 90327] = true, -- Lock Jaw (Dog)
+		[136634] = true, -- Narrow Escape (passive talent)
+		-- Mage
+		[   122] = true, -- Frost Nova
+		[865] = true, [6131] = true, [10230] = true, [27088] = true, [42917] = true,
+		[110693] = true, -- Frost Nova (Symbiosis)
+		[ 33395] = true, -- Freeze (Water Elemental)
+		-- Monk
+		[116706] = 116095, -- Disable
+		-- Priest
+		[ 87194] = true, -- Glyph of Mind Blast
+		[114404] = true, -- Void Tendrils
+		-- Rogue
+		[115197] = true, -- Partial Paralysis (Shiv effect with Paralytic Poison)
+		-- Shaman
+		[ 63685] = true, -- Freeze (Frozen Power talent)
+		-- Warrior
+		[107566] = true, -- Staggering Shout (talent)
+	},
 
-	-- Web (Spider)
-	[4167] = "ctrlroot",
-	
-	-- Venom Web Spray (Silithid)
-	[54706] = "ctrlroot",
-	[55505] = "ctrlroot",
-	[55506] = "ctrlroot",
-	[55507] = "ctrlroot",
-	[55508] = "ctrlroot",
-	[55509] = "ctrlroot",
-	
-	
-	--[[ RANDOM ROOTS ]]--
-	-- Improved Hamstring
-	[23694] = "rndroot",
-	
-	-- Frostbite
-	[12494] = "rndroot",
+	--[[ SHORT ROOTS ]]--
+	-- Note: this category does not share diminishing returns with the above Roots category.
+	-- cf. http://us.battle.net/wow/en/forum/topic/10195910192#2
+	shortroot = {
+		-- WotLK spells without a MoP counterpart
+		[12494] = true, [19185] = true, [23694] = true, [55080] = true, [64804] = true,
+		-- Hunter
+		[135373] = true, -- Entrapment (passive)
+		-- Mage
+		[111340] = true, -- Ice Ward
+		-- Monk
+		[123407] = 115073, -- Spinning Fire Blossom
+		-- Shaman
+		[ 64695] = true, -- Earthgrab Totem
+	},
 
-	-- Shattered Barrier
-	[55080] = "rndroot",
-	
-	--[[ SLEEPS ]]--
-	-- Hibernate
-	[2637] = "sleep",
-	[18657] = "sleep",
-	[18658] = "sleep",
-		
 	--[[ HORROR ]]--
-	-- Death Coil
-	[6789] = "horror",
-	[17925] = "horror",
-	[17926] = "horror",
-	[27223] = "horror",
-	[47859] = "horror",
-	[47860] = "horror",
-	
-	-- Psychic Horror
-	[64044] = "horror",
-	
+	-- cf. http://us.battle.net/wow/en/forum/topic/10195910192#5
+	horror = {
+		-- Priest
+		[ 64044] = true, -- Psychic Horror (Horror effect)
+		-- Warlock
+		[111397] = true, -- Blood Horror
+		[  6789] = true, -- Mortal Coil
+		[17925] = true, [17926] = true, [27223] = true, [47859] = true, [47860] = true,
+	},
+
 	--[[ MISC ]]--
-	-- Scatter Shot
-	[19503] = "scatters",
+	-- cf. http://us.battle.net/wow/en/forum/topic/10195910192#9
 
-	-- Cheap Shot
-	[1833] = "cheapshot",
+	cyclone = {
+		-- Druid
+		[ 33786] = true, -- Cyclone
+		[113506] = true, -- Cyclone (Symbiosis)
+	},
 
-	-- Pounce
-	[9005] = "cheapshot",
-	[9823] = "cheapshot",
-	[9827] = "cheapshot",
-	[27006] = "cheapshot",
-	[49803] = "cheapshot",
+	mc = {
+		-- Priest
+		[   605] = true, -- Dominate Mind
+	},
 
-	-- Charge
-	[7922] = "charge",
-	
-	-- Mind Control
-	[605] = "mc",
+	--[[ WotLK CATEGORIES ]]--
+	rndstun = {
+		[12355] = true, [12798] = true, [20170] = true, [39796] = true,
+	},
+	charge = {
+		[7922] = true,
+	},
 
-	-- Banish
-	[710] = "banish",
-	[18647] = "banish",
-	
-	-- Entrapment
-	[64804] = "entrapment",
-	[64804] = "entrapment",
-	[19185] = "entrapment",
+	--[[ KNOCKBACK ]]--
+	-- cf. http://us.battle.net/wow/en/forum/topic/10195910192#8
+	knockback = {
+		-- Death Knight
+		[108199] = true, -- Gorefiend's Grasp
+		-- Druid
+		[102793] = true, -- Ursol's Vortex
+		[132469] = true, -- Typhoon
+		-- Hunter
+		[119403] = true, -- Glyph of Explosive Trap
+		-- Shaman
+		[ 51490] = true, -- Thunderstorm
+		-- Warlock
+		[  6360] = true, -- Whiplash
+		[115770] = true, -- Fellash
+	},
 }
 
--- DR Category names
-Data.categoryNames = {
-	["banish"] = L["Banish"],
-	["charge"] = L["Charge"],
-	["cheapshot"] = L["Cheap Shot"],
-	["ctrlstun"] = L["Controlled stuns"],
-	["cyclone"] = L["Cyclone"],
-	["disarm"] = L["Disarms"],
-	["disorient"] = L["Disorients"],
-	["entrapment"] = L["Entrapment"],
-	["fear"] = L["Fears"],
-	["horror"] = L["Horrors"],
-	["mc"] = L["Mind Control"],
-	["rndroot"] = L["Random roots"],
-	["rndstun"] = L["Random stuns"],
-	["ctrlroot"] = L["Controlled roots"],
-	["scatters"] = L["Scatter Shot"],
-	["silence"] = L["Silences"],
-	["sleep"] = L["Hibernate"],
-	["taunt"] = L["Taunts"],
-	["dragonbreath"] = L["Dragonbreath"],
+local categoryNames = {
+	ctrlroot       = L["Roots"],
+	shortroot      = L["Roots (short)"],
+	ctrlstun       = L["Stuns"],
+	cyclone        = L["Cyclone"],
+	disarm         = L["Disarms"],
+	disorient      = L["Mesmerizes"],
+	shortdisorient = L["Mesmerizes (short)"],
+	fear           = L["Fears"],
+	horror         = L["Horrors"],
+	mc             = L["Mind Control"],
+	rndstun        = L["Stuns (short)"],
+	silence        = L["Silences"],
+	taunt          = L["Taunts"],
+	incapacitate   = L["Incapacitates"],
+	knockback      = L["Knockbacks"]
 }
 
--- Categories that have DR in PvE as well as PvP
-Data.pveDR = {
-	["ctrlstun"] = true,
-	["rndstun"] = true,
-	["taunt"] = true,
-	["cyclone"] = true,
+local pveDR = {
+	ctrlstun = true,
+	rndstun  = true,
+	taunt    = true,
+	cyclone  = true
 }
+
+--- List of spellID -> DR category
+Data.spells = {}
+
+--- List of spellID => ProviderID
+Data.providers = {}
+
+--- DR Category names
+Data.categoryNames = {}
+
+--- Categories that have DR in PvE as well as PvP
+Data.pveDR = {}
+
+-- Dispatch the spells in the final tables
+for category, spells in pairs(spellsAndProvidersByCategory) do
+
+	-- Publish these categories as we have spells in it
+	Data.pveDR[category] = pveDR[category] or false
+	Data.categoryNames[category] = categoryNames[category] or category
+
+	for spell, provider in pairs(spells) do
+		Data.spells[spell] = category
+		if provider == true then -- "== true" is really needed
+			Data.providers[spell] = spell
+			spells[spell] = spell
+		else
+			Data.providers[spell] = provider
+		end
+	end
+end
 
 -- Public APIs
 -- Category name in something usable
@@ -494,9 +554,14 @@ function Data:GetSpells()
 	return Data.spells
 end
 
+-- Provider list
+function Data:GetProviders()
+	return Data.providers
+end
+
 -- Seconds before DR resets
-function Data:GetResetTime()
-	return Data.RESET_TIME
+function Data:GetResetTime(category)
+	return Data.resetTimes[category or "default"] or Data.resetTimes.default
 end
 
 -- Get the category of the spellID
@@ -514,108 +579,46 @@ function Data:GetCategories()
 	return Data.categoryNames
 end
 
--- Next DR, if it's 1.0, next is 0.50, if it's 0.[50] = "ctrlroot",next is 0.[25] = "ctrlroot",and such
-function Data:NextDR(diminished)
-	if( diminished == 1 ) then
-		return 0.50
-	elseif( diminished == 0.50 ) then
-		return 0.25
+-- Next DR
+function Data:NextDR(diminished, category)
+	local durations = Data.diminishedDurations[category or "default"] or Data.diminishedDurations.default
+	for i = 1, #durations do
+		if diminished > durations[i] then
+			return durations[i]
+		end
 	end
-	
 	return 0
 end
 
---[[ EXAMPLES ]]--
--- This is how you would track DR easily, you're welcome to do whatever you want with the below functions
-
---[[
-local trackedPlayers = {}
-local function debuffGained(spellID, destName, destGUID, isEnemy, isPlayer)
-	-- Not a player, and this category isn't diminished in PVE, as well as make sure we want to track NPCs
-	local drCat = DRData:GetSpellCategory(spellID)
-	if( not isPlayer and not DRData:IsPVE(drCat) ) then
-		return
-	end
-	
-	if( not trackedPlayers[destGUID] ) then
-		trackedPlayers[destGUID] = {}
+-- Iterate through the spells of a given category.
+-- Pass "nil" to iterate through all spells.
+do
+	local function categoryIterator(category, id)
+		local newCat
+		repeat
+			id, newCat = next(Data.spells, id)
+			if id and newCat == category then
+				return id, category
+			end
+		until not id
 	end
 
-	-- See if we should reset it back to undiminished
-	local tracked = trackedPlayers[destGUID][drCat]
-	if( tracked and tracked.reset <= GetTime() ) then
-		tracked.diminished = 1.0
-	end
-end
-
-local function debuffFaded(spellID, destName, destGUID, isEnemy, isPlayer)
-	local drCat = DRData:GetSpellCategory(spellID)
-	if( not isPlayer and not DRData:IsPVE(drCat) ) then
-		return
-	end
-
-	if( not trackedPlayers[destGUID] ) then
-		trackedPlayers[destGUID] = {}
-	end
-
-	if( not trackedPlayers[destGUID][drCat] ) then
-		trackedPlayers[destGUID][drCat] = { reset = 0, diminished = 1.0 }
-	end
-	
-	local time = GetTime()
-	local tracked = trackedPlayers[destGUID][drCat]
-	
-	tracked.reset = time + DRData:GetResetTime()
-	tracked.diminished = DRData:NextDR(tracked.diminished)
-	
-	-- Diminishing returns changed, now you can do an update
-end
-
-local function resetDR(destGUID)
-	-- Reset the tracked DRs for this person
-	if( trackedPlayers[destGUID] ) then
-		for cat in pairs(trackedPlayers[destGUID]) do
-			trackedPlayers[destGUID][cat].reset = 0
-			trackedPlayers[destGUID][cat].diminished = 1.0
+	function Data:IterateSpells(category)
+		if category then
+			return categoryIterator, category
+		else
+			return next, Data.spells
 		end
 	end
 end
 
-local COMBATLOG_OBJECT_TYPE_PLAYER = COMBATLOG_OBJECT_TYPE_PLAYER
-local COMBATLOG_OBJECT_REACTION_HOSTILE = COMBATLOG_OBJECT_REACTION_HOSTILE
-local COMBATLOG_OBJECT_CONTROL_PLAYER = COMBATLOG_OBJECT_CONTROL_PLAYER
-
-local eventRegistered = {["SPELL_AURA_APPLIED"] = true, ["SPELL_AURA_REFRESH"] = true, ["SPELL_AURA_REMOVED"] = true, ["PARTY_KILL"] = true, ["UNIT_DIED"] = true}
-local function COMBAT_LOG_EVENT_UNFILTERED(self, event, timestamp, eventType, sourceGUID, sourceName, sourceFlags, destGUID, destName, destFlags, spellID, spellName, spellSchool, auraType)
-	if( not eventRegistered[eventType] ) then
-		return
+-- Iterate through the spells and providers of a given category.
+-- Pass "nil" to iterate through all spells.
+local emptyProviders = {}
+function Data:IterateProviders(category)
+	if category then
+		return next, spellsAndProvidersByCategory[category] or emptyProviders
+	else
+		return next, Data.providers
 	end
-	
-	-- Enemy gained a debuff
-	if( eventType == "SPELL_AURA_APPLIED" ) then
-		if( auraType == "DEBUFF" and DRData:GetSpellCategory(spellID) ) then
-			local isPlayer = ( bit.band(destFlags, COMBATLOG_OBJECT_TYPE_PLAYER) == COMBATLOG_OBJECT_TYPE_PLAYER or bit.band(destFlags, COMBATLOG_OBJECT_CONTROL_PLAYER) == COMBATLOG_OBJECT_CONTROL_PLAYER )
-			debuffGained(spellID, destName, destGUID, (bit.band(destFlags, COMBATLOG_OBJECT_REACTION_HOSTILE) == COMBATLOG_OBJECT_REACTION_HOSTILE), isPlayer)
-		end
-	
-	-- Enemy had a debuff refreshed before it faded, so fade + gain it quickly
-	elseif( eventType == "SPELL_AURA_REFRESH" ) then
-		if( auraType == "DEBUFF" and DRData:GetSpellCategory(spellID) ) then
-			local isPlayer = ( bit.band(destFlags, COMBATLOG_OBJECT_TYPE_PLAYER) == COMBATLOG_OBJECT_TYPE_PLAYER or bit.band(destFlags, COMBATLOG_OBJECT_CONTROL_PLAYER) == COMBATLOG_OBJECT_CONTROL_PLAYER )
-			local isHostile = (bit.band(destFlags, COMBATLOG_OBJECT_REACTION_HOSTILE) == COMBATLOG_OBJECT_REACTION_HOSTILE)
-			debuffFaded(spellID, destName, destGUID, isHostile, isPlayer)
-			debuffGained(spellID, destName, destGUID, isHostile, isPlayer)
-		end
-	
-	-- Buff or debuff faded from an enemy
-	elseif( eventType == "SPELL_AURA_REMOVED" ) then
-		if( auraType == "DEBUFF" and DRData:GetSpellCategory(spellID) ) then
-			local isPlayer = ( bit.band(destFlags, COMBATLOG_OBJECT_TYPE_PLAYER) == COMBATLOG_OBJECT_TYPE_PLAYER or bit.band(destFlags, COMBATLOG_OBJECT_CONTROL_PLAYER) == COMBATLOG_OBJECT_CONTROL_PLAYER )
-			debuffFaded(spellID, destName, destGUID, (bit.band(destFlags, COMBATLOG_OBJECT_REACTION_HOSTILE) == COMBATLOG_OBJECT_REACTION_HOSTILE), isPlayer)
-		end
-		
-	-- Don't use UNIT_DIED inside arenas due to accuracy issues, outside of arenas we don't care too much
-	elseif( ( eventType == "UNIT_DIED" and select(2, IsInInstance()) ~= "arena" ) or eventType == "PARTY_KILL" ) then
-		resetDR(destGUID)
-	end
-end]]
+end

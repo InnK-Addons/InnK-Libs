@@ -9,16 +9,16 @@
 -- make into AceEvent.
 -- @class file
 -- @name AceEvent-3.0
--- @release $Id$
-local CallbackHandler = LibStub("CallbackHandler-1.0")
-
-local MAJOR, MINOR = "AceEvent-3.0", 10004
+-- @release $Id: AceEvent-3.0.lua 975 2010-10-23 11:26:18Z nevcairiel $
+local MAJOR, MINOR = "AceEvent-3.0", 4
 local AceEvent = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not AceEvent then return end
 
 -- Lua APIs
 local pairs = pairs
+
+local CallbackHandler = LibStub("CallbackHandler-1.0")
 
 AceEvent.frame = AceEvent.frame or CreateFrame("Frame", "AceEvent30Frame") -- our event frame
 AceEvent.embeds = AceEvent.embeds or {} -- what objects embed this lib
@@ -29,12 +29,21 @@ if not AceEvent.events then
 		"RegisterEvent", "UnregisterEvent", "UnregisterAllEvents")
 end
 
+-- Sirus events are unknown to the engine, RegisterEvent silently ignores them.
 function AceEvent.events:OnUsed(target, eventname)
-	AceEvent.frame:RegisterEvent(eventname)
+	if C_EventUtils.IsEventValid(eventname) then
+		AceEvent.frame:RegisterEvent(eventname)
+	else
+		AceEvent.frame:RegisterCustomEvent(eventname)
+	end
 end
 
 function AceEvent.events:OnUnused(target, eventname)
-	AceEvent.frame:UnregisterEvent(eventname)
+	if C_EventUtils.IsEventValid(eventname) then
+		AceEvent.frame:UnregisterEvent(eventname)
+	else
+		AceEvent.frame:UnregisterCustomEvent(eventname)
+	end
 end
 
 

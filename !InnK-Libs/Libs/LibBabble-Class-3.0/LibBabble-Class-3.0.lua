@@ -1,4 +1,4 @@
-﻿--[[
+--[[
 Name: LibBabble-Class-3.0
 Revision: $Rev: 50 $
 Author(s): ckknight (ckknight@gmail.com)
@@ -9,7 +9,7 @@ License: MIT
 ]]
 
 local MAJOR_VERSION = "LibBabble-Class-3.0"
-local MINOR_VERSION = 100050
+local MINOR_VERSION = 100051
 
 if not LibStub then error("LibBabble-Class-3.0 requires LibStub.") end
 local lib = LibStub("LibBabble-3.0"):New(MAJOR_VERSION, MINOR_VERSION)
@@ -26,6 +26,7 @@ lib:SetBaseTranslations {
 	Shaman = true,
 	Rogue = true,
 	Deathknight = "Death Knight",
+	Monk = true,
 
 	WARLOCK = true,
 	WARRIOR = true,
@@ -37,13 +38,20 @@ lib:SetBaseTranslations {
 	SHAMAN = true,
 	ROGUE = true,
 	DEATHKNIGHT = "Death Knight",
+	MONK = "Monk",
 }
 
 local l = GetLocale()
+local male = LOCALIZED_CLASS_NAMES_MALE or {}
+local female = LOCALIZED_CLASS_NAMES_FEMALE or {}
+local monk = male.MONK or (l == "ruRU" and "Монах" or "Monk")
+local monkFemale = female.MONK or (l == "ruRU" and "Монахиня" or "Monk")
 if l == "enUS" then
 	lib:SetCurrentTranslations(true)
 elseif l == "deDE" then
 	lib:SetCurrentTranslations {
+		Monk = monk,
+		MONK = monkFemale,
 		["Warlock"] = "Hexenmeister",
 		["Warrior"] = "Krieger",
 		["Hunter"] = "Jäger",
@@ -68,6 +76,8 @@ elseif l == "deDE" then
 	}
 elseif l == "frFR" then
 	lib:SetCurrentTranslations {
+		Monk = monk,
+		MONK = monkFemale,
 		["Warlock"] = "Démoniste",
 		["Warrior"] = "Guerrier",
 		["Hunter"] = "Chasseur",
@@ -92,6 +102,8 @@ elseif l == "frFR" then
 	}
 elseif l == "zhCN" then
 	lib:SetCurrentTranslations {
+		Monk = monk,
+		MONK = monkFemale,
 		["Warlock"] = "术士",
 		["Warrior"] = "战士",
 		["Hunter"] = "猎人",
@@ -116,6 +128,8 @@ elseif l == "zhCN" then
 	}
 elseif l == "zhTW" then
 	lib:SetCurrentTranslations {
+		Monk = monk,
+		MONK = monkFemale,
 		["Warlock"] = "術士",
 		["Warrior"] = "戰士",
 		["Hunter"] = "獵人",
@@ -140,6 +154,8 @@ elseif l == "zhTW" then
 	}
 elseif l == "koKR" then
 	lib:SetCurrentTranslations {
+		Monk = monk,
+		MONK = monkFemale,
 		["Warlock"] = "흑마법사",
 		["Warrior"] = "전사",
 		["Hunter"] = "사냥꾼",
@@ -150,7 +166,7 @@ elseif l == "koKR" then
 		["Shaman"] = "주술사",
 		["Rogue"] = "도적",
 		["Deathknight"] = "죽음의 기사",
-		
+
 		["WARLOCK"] = "흑마법사",
 		["WARRIOR"] = "전사",
 		["HUNTER"] = "사냥꾼",
@@ -164,6 +180,8 @@ elseif l == "koKR" then
 	}
 elseif l == "esES" then
 	lib:SetCurrentTranslations {
+		Monk = monk,
+		MONK = monkFemale,
 		["Warlock"] = "Brujo",
 		["Warrior"] = "Guerrero",
 		["Hunter"] = "Cazador",
@@ -174,7 +192,7 @@ elseif l == "esES" then
 		["Shaman"] = "Chamán",
 		["Rogue"] = "Pícaro",
 		["Deathknight"] = "Caballero de la muerte",
-		
+
 		["WARLOCK"] = "Bruja",
 		["WARRIOR"] = "Guerrera",
 		["HUNTER"] = "Cazadora",
@@ -188,6 +206,8 @@ elseif l == "esES" then
 	}
 elseif l == "esMX" then
 	lib:SetCurrentTranslations {
+		Monk = monk,
+		MONK = monkFemale,
 		["Warlock"] = "Brujo",
 		["Warrior"] = "Guerrero",
 		["Hunter"] = "Cazador",
@@ -198,7 +218,7 @@ elseif l == "esMX" then
 		["Shaman"] = "Chamán",
 		["Rogue"] = "Pícaro",
 		["Deathknight"] = "Caballero de la muerte",
-		
+
 		["WARLOCK"] = "Bruja",
 		["WARRIOR"] = "Guerrera",
 		["HUNTER"] = "Cazadora",
@@ -212,6 +232,8 @@ elseif l == "esMX" then
 	}
 elseif l == "ruRU" then
 	lib:SetCurrentTranslations {
+		Monk = monk,
+		MONK = monkFemale,
 		["Warlock"] = "Чернокнижник",
 		["Warrior"] = "Воин",
 		["Hunter"] = "Охотник",
@@ -222,7 +244,7 @@ elseif l == "ruRU" then
 		["Shaman"] = "Шаман",
 		["Rogue"] = "Разбойник",
 		["Deathknight"] = "Рыцарь смерти",
-		
+
 		["WARLOCK"] = "Чернокнижница",
 		["WARRIOR"] = "Воин",
 		["HUNTER"] = "Охотница",
@@ -233,8 +255,14 @@ elseif l == "ruRU" then
 		["SHAMAN"] = "Шаманка",
 		["ROGUE"] = "Разбойница",
 		["DEATHKNIGHT"] = "Рыцарь смерти",
-		
+
 	}
 else
-	error(("%s: Locale %q not supported"):format(MAJOR_VERSION, GAME_LOCALE))
+	local translated = {}
+	for key, label in pairs(lib:GetBaseLookupTable()) do
+		local token = key:upper()
+		local names = key == token and female or male
+		translated[key] = names[token] or male[token] or label
+	end
+	lib:SetCurrentTranslations(translated)
 end

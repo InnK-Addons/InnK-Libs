@@ -117,7 +117,7 @@ function lib:CallPrioritizedRPC(priority, distribution, target, methodName, ...)
   end
 
   return AceComm:SendCommMessage(
-    self._rpckey, message, distribution, target, priority)
+    self._rpckey, message, distribution == "BATTLEGROUND" and "INSTANCE_CHAT" or distribution, target, priority)
 end
 
 --- We've received a message on the rpc channel.

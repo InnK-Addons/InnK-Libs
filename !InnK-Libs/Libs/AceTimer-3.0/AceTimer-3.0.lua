@@ -17,7 +17,7 @@
 -- @name AceTimer-3.0
 -- @release $Id$
 
-local MAJOR, MINOR = "AceTimer-3.0", 11020 -- Bump minor on changes
+local MAJOR, MINOR = "AceTimer-3.0", 1021 -- Bump minor on changes
 local AceTimer, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not AceTimer then return end -- No upgrade needed
@@ -33,7 +33,6 @@ local GetTime = GetTime
 
 --[[
 	xpcall safecall implementation
-	Required for 3.3.5a as C_Timer.After is not available.
 ]]
 local xpcall = xpcall
 
@@ -240,7 +239,6 @@ if oldminor and oldminor < 10 then
 	AceTimer.debug = nil
 elseif oldminor and oldminor < 17 then
 	-- Upgrade from old animation based timers to OnUpdate timers.
-	-- Note: we intentionally keep AceTimer.frame alive here; 3.3.5a has no C_Timer.After.
 	AceTimer.inactiveTimers = nil
 	local oldTimers = AceTimer.activeTimers
 	-- Clear old timer table and update upvalue
@@ -364,7 +362,6 @@ end
 
 -- ---------------------------------------------------------------------
 -- OnUpdate dispatcher
--- 3.3.5a does not have C_Timer.After, so we drive all timers from a
 -- single frame OnUpdate, compensating each repeating timer's delay to
 -- maintain a consistent average fire rate regardless of framerate.
 local pending = {}
@@ -375,9 +372,11 @@ AceTimer.frame:SetScript("OnUpdate", function(self)
 	end
 
 	local count = 0
-	for handle in next, activeTimers do
-		count = count + 1
-		pending[count] = handle
+	for handle, timer in next, activeTimers do
+		if timer.ends <= now then
+			count = count + 1
+			pending[count] = handle
+		end
 	end
 
 	for i = 1, count do

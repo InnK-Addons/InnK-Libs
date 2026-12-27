@@ -1,9 +1,9 @@
-## Interface: 30300
+## Interface: 50400
 ## Title: InnK Libs
 ## Notes: Shared libraries for Sirus addons
-## Notes-ruRU: Общие библиотеки для аддонов Sirus
+## Notes-ruRU: Общие библиотеки для аддонов Sirus Reborn
 ## Author: InnK-Addons
-## Version: 1.4.1
+## Version: 0.2.0
 ## X-Category: Library
 ## SavedVariablesPerCharacter: InnKLibsWelcomeAt
 

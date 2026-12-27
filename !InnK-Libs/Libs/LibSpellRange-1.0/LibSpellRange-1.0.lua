@@ -1,3 +1,5 @@
+-- LibSpellRange-1.0 by Cybeloras, GPL-3.0
+-- https://www.curseforge.com/wow/addons/libspellrange-1-0
 --- = Background =
 -- Blizzard's IsSpellInRange API has always been very limited - you either must have the name of the spell, or its spell book ID. Checking directly by spellID is simply not possible.
 -- Now, in Mists of Pandaria, Blizzard changed the way that many talents and specialization spells work - instead of giving you a new spell when leaned, they replace existing spells. These replacement spells do not work with Blizzard's IsSpellInRange function whatsoever; this limitation is what prompted the creation of this lib.
@@ -10,7 +12,7 @@
 -- @name LibSpellRange-1.0.lua
 
 local major = "SpellRange-1.0"
-local minor = 20019
+local minor = 10020
 
 assert(LibStub, format("%s requires LibStub.", major))
 
@@ -24,14 +26,13 @@ local type = _G.type
 
 local GetSpellInfo = _G.GetSpellInfo
 local GetSpellLink = _G.GetSpellLink
-local GetSpellName = _G.GetSpellName
+local GetSpellBookItemName = _G.GetSpellBookItemName
+local GetSpellBookItemInfo = _G.GetSpellBookItemInfo
 local GetSpellTabInfo = _G.GetSpellTabInfo
 local GetNumSpellTabs = _G.GetNumSpellTabs
 local HasPetSpells = _G.HasPetSpells
 
-local GetSpellIDFromLink = _G.C_SpellBook and _G.C_SpellBook.GetSpellIDFromLink or function(link)
-	return tonumber(link:gsub("|", "||"):match("spell:(%d+)"))
-end
+local GetSpellIDFromLink = C_SpellBook.GetSpellIDFromLink
 
 local IsSpellInRange = _G.IsSpellInRange
 local SpellHasRange = _G.SpellHasRange
@@ -81,42 +82,36 @@ local spellsByID_pet = Lib.spellsByID_pet
 local blacklistedIDs = {}
 
 -- Updates spellsByName and spellsByID
-local function UpdateBook(bookType)
-	local _, offs, numspells
-	local max = 0
-
-	if bookType == "pet" then
-		max = HasPetSpells() or 0
-	else
-		for i = GetNumSpellTabs(), 1, -1 do
-			_, _, offs, numspells = GetSpellTabInfo(i)
-
-			if numspells and numspells > 0 then
-				max = offs + numspells
-				break
+local function IndexSlots(bookType, offset, count, spellsByName, spellsByID)
+	for slot = offset + 1, offset + count do
+		local kind, actionID = GetSpellBookItemInfo(slot, bookType)
+		if (kind == "SPELL" or kind == "PETACTION") and not IsPassiveSpell(slot, bookType) then
+			local name = GetSpellBookItemName(slot, bookType)
+			if name then
+				spellsByName[strlower(name)] = slot
+				local id = actionID
+				if kind == "PETACTION" and id then
+					id = C_PetInfo.GetSpellForPetAction(id)
+				end
+				if id then spellsByID[id] = slot end
+				local link = GetSpellLink(slot, bookType)
+				local replacementID = link and GetSpellIDFromLink(link)
+				if replacementID then spellsByID[replacementID] = slot end
 			end
 		end
 	end
+end
 
-	local spellsByName = Lib["spellsByName_" .. bookType]
-	local spellsByID = Lib["spellsByID_" .. bookType]
-
-	wipe(spellsByName)
-	wipe(spellsByID)
-
-	for spellBookID = 1, max do
-		local spellName, rank = GetSpellName(spellBookID, bookType)
-
-		if spellName and (rank == "" or rank:match("%d+")) then
-			local link = GetSpellLink(spellBookID, bookType)
-			local spellID = link and GetSpellIDFromLink(link)
-
-			if spellName then
-				spellsByName[strlower(spellName)] = spellBookID
-			end
-
-			if spellID then
-				spellsByID[spellID] = spellBookID
+local function UpdateBook(bookType)
+	local spellsByName = wipe(Lib["spellsByName_" .. bookType])
+	local spellsByID = wipe(Lib["spellsByID_" .. bookType])
+	if bookType == "pet" then
+		IndexSlots(bookType, 0, HasPetSpells() or 0, spellsByName, spellsByID)
+	else
+		for tab = 1, GetNumSpellTabs() do
+			local _, _, offset, count, _, offSpecID = GetSpellTabInfo(tab)
+			if offset and count and (not offSpecID or offSpecID == 0) then
+				IndexSlots(bookType, offset, count, spellsByName, spellsByID)
 			end
 		end
 	end
@@ -131,12 +126,17 @@ Lib.updaterFrame:RegisterEvent("LEARNED_SPELL_IN_TAB")
 Lib.updaterFrame:RegisterEvent("SPELLS_CHANGED")
 Lib.updaterFrame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
 Lib.updaterFrame:RegisterEvent("PET_BAR_UPDATE")
+Lib.updaterFrame:RegisterUnitEvent("UNIT_PET", "player")
 Lib.updaterFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 
+local updatePlayer = true
 local function DoUpdate(self)
 	self:SetScript("OnUpdate", nil)
 	wipe(blacklistedIDs)
-	UpdateBook("spell")
+	if updatePlayer then
+		updatePlayer = nil
+		UpdateBook("spell")
+	end
 	UpdateBook("pet")
 end
 
@@ -145,7 +145,10 @@ local function UpdateSpells(self, event)
 		Lib.updaterFrame:UnregisterEvent(event)
 	end
 
-	Lib.updaterFrame:SetScript("OnUpdate", DoUpdate)
+	if event ~= "PET_BAR_UPDATE" and event ~= "UNIT_PET" then
+		updatePlayer = true
+	end
+	self:SetScript("OnUpdate", DoUpdate)
 end
 
 Lib.updaterFrame:SetScript("OnEvent", UpdateSpells)
@@ -166,8 +169,10 @@ DoUpdate(Lib.updaterFrame)
 -- local SpellRange = LibStub("SpellRange-1.0")
 -- local inRange = SpellRange.IsSpellInRange(17364, "mouseover")
 function Lib.IsSpellInRange(spellInput, unit)
-	if isNumber[spellInput] then
-		spellInput = isNumber[spellInput]
+	if spellInput == nil then return end
+	local id = isNumber[spellInput]
+	if id then
+		spellInput = id
 		local spell = spellsByID_spell[spellInput]
 		if spell then
 			return IsSpellInRange(spell, "spell", unit)
@@ -225,8 +230,10 @@ end
 -- local SpellRange = LibStub("SpellRange-1.0")
 -- local hasRange = SpellRange.SpellHasRange(17364)
 function Lib.SpellHasRange(spellInput)
-	if isNumber[spellInput] then
-		spellInput = isNumber[spellInput]
+	if spellInput == nil then return end
+	local id = isNumber[spellInput]
+	if id then
+		spellInput = id
 		local spell = spellsByID_spell[spellInput]
 		if spell then
 			return SpellHasRange(spell, "spell")

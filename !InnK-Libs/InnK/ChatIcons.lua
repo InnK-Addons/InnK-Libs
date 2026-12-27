@@ -1,4 +1,4 @@
-local Chat = LibStub:NewLibrary("LibInnKChat-1.0", 10001)
+local Chat = LibStub:NewLibrary("LibInnKChat-1.0", 10002)
 if not Chat then return end
 
 local MEDIA = [[Interface\AddOns\!InnK-Libs\InnK\ChatIcons\]]

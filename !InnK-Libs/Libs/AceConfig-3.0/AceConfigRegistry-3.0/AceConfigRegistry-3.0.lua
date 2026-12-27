@@ -11,7 +11,7 @@
 -- @release $Id: AceConfigRegistry-3.0.lua 1385 2025-12-06 11:26:20Z nevcairiel $
 local CallbackHandler = LibStub("CallbackHandler-1.0")
 
-local MAJOR, MINOR = "AceConfigRegistry-3.0", 10022
+local MAJOR, MINOR = "AceConfigRegistry-3.0", 24
 local AceConfigRegistry = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not AceConfigRegistry then return end
@@ -93,6 +93,7 @@ local basekeys={
 	arg={["*"]=true},
 	width=optstringnumber,
 	relWidth=optnumber,
+	sortByValue=optmethodbool,
 }
 
 local typedkeys={
@@ -199,7 +200,7 @@ local function validateKey(k,errlvl,...)
 	if type(k)~="string" then
 		err("["..tostring(k).."] - key is not a string", errlvl,...)
 	end
-	if strfind(k, "[%c\127]") then
+	if strfind(k, "[%z\001-\031\127]") then
 		err("["..tostring(k).."] - key name contained control characters", errlvl,...)
 	end
 end

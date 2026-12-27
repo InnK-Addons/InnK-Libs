@@ -2,7 +2,7 @@
 Slider Widget
 Graphical Slider, like, for Range values.
 -------------------------------------------------------------------------------]]
-local Type, Version = "Slider", 10025
+local Type, Version = "Slider", 25
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
@@ -97,7 +97,8 @@ local function EditBox_OnEnterPressed(frame)
 	local value = frame:GetText()
 	if self.ispercent then
 		value = value:gsub('%%', '')
-		value = tonumber(value) / 100
+		value = tonumber(value)
+		value = value and value / 100
 	else
 		value = tonumber(value)
 	end

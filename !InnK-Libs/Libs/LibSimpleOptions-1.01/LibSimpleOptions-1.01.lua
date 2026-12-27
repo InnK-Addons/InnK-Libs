@@ -1,6 +1,6 @@
 --[[
-Name: LibSimpleOptions-1.0
-Revision: $Rev: 43 $
+Name: LibSimpleOptions-1.01
+Revision: $Rev: 46 $
 Author(s): ckknight (ckknight@gmail.com)
 Website: http://ckknight.wowinterface.com/
 Description: A library to provide a way to easily create controls for Blizzard's options system
@@ -8,7 +8,7 @@ License: MIT
 ]]
 
 local MAJOR_VERSION = "LibSimpleOptions-1.01"
-local MINOR_VERSION = 100043
+local MINOR_VERSION = 90046
 
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub") end
 
@@ -150,24 +150,24 @@ do
 		for k, v in pairs(panelMeta) do
 			panel[k] = v
 		end
-		
+
 		return panel
 	end
-	
+
 	--- Make a new options panel and add it to the Blizzard Interface Options
 	-- @param name name of your panel
 	-- @param controlCreationFunc function to call when the panel is first shown
-	-- @usage LibStub("LibSimpleOptions-1.0").AddOptionsPanel("My Options", function(panel) ... end)
+	-- @usage LibStub("LibSimpleOptions-1.01").AddOptionsPanel("My Options", function(panel) ... end)
 	-- @return the created panel
 	function LibSimpleOptions.AddOptionsPanel(name, controlCreationFunc)
 		return makePanel(name, nil, controlCreationFunc)
 	end
-	
+
 	--- Make a new options panel that is a child of another options panel and add it to the Blizzard Interface Options
 	-- @param parentName name of the parent panel
 	-- @param name name of your panel
 	-- @param controlCreationFunc function to call when the panel is first shown
-	-- @usage LibStub("LibSimpleOptions-1.0").AddOptionsPanel("My Options", "My Suboptions", function(panel) ... end)
+	-- @usage LibStub("LibSimpleOptions-1.01").AddOptionsPanel("My Options", "My Suboptions", function(panel) ... end)
 	-- @return the created panel
 	function LibSimpleOptions.AddSuboptionsPanel(parentName, name, controlCreationFunc)
 		return makePanel(name, parentName, controlCreationFunc)
@@ -188,7 +188,7 @@ function panelMeta:MakeTitleTextAndSubText(titleText, subTextText)
 	title:SetJustifyH("LEFT")
 	title:SetJustifyV("TOP")
 	title:SetPoint("TOPLEFT", 16, -16)
-	
+
 	local subText = self:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 	subText:SetText(subTextText)
 	subText:SetNonSpaceWrap(true)
@@ -196,7 +196,7 @@ function panelMeta:MakeTitleTextAndSubText(titleText, subTextText)
 	subText:SetJustifyV("TOP")
 	subText:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
 	subText:SetPoint("RIGHT", -32, 0)
-	
+
 	return title, subText
 end
 
@@ -241,7 +241,7 @@ do
 		self.value = self:GetValue()
 		self:SetValue(self:GetValue())
 	end
-	
+
 	local function slider_SetValue(self, value)
 		getmetatable(self).__index.SetValue(self, value)
 		self.value = value
@@ -250,7 +250,7 @@ do
 			self.currentText:SetText(self.currentTextFunc(value))
 		end
 	end
-	
+
 	--- Return a horizontal slider
 	-- This is primarily for manipulating numbers within a range
 	-- @name panel:MakeSlider
@@ -321,7 +321,7 @@ do
 		elseif args.defaultFunc and type(args.defaultFunc) ~= "function" then
 			error(("defaultFunc must be %q or %q, got %q (%s)"):format("nil", "function", type(args.defaultFunc), tostring(args.defaultFunc)), 2)
 		end
-		
+
 		local name
 		local i = 0
 		repeat
@@ -337,7 +337,7 @@ do
 		_G[slider:GetName() .. "Low"]:SetTextColor(HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b)
 		_G[slider:GetName() .. "High"]:SetText(args.maxText)
 		_G[slider:GetName() .. "High"]:SetTextColor(HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b)
-		
+
 		local current
 		if args.getFunc then
 			slider.getFunc = args.getFunc
@@ -345,7 +345,7 @@ do
 		else
 			current = args.current
 		end
-		
+
 		if args.currentTextFunc then
 			slider.currentTextFunc = args.currentTextFunc
 			local currentText = slider:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
@@ -353,7 +353,7 @@ do
 			currentText:SetPoint("TOP", slider, "CENTER", 0, -8)
 			currentText:SetText(args.currentTextFunc(current))
 		end
-	
+
 		slider.default = args.default
 		slider:SetMinMaxValues(args.minValue, args.maxValue)
 		if args.step then
@@ -425,7 +425,7 @@ do
 			UIDropDownMenu_AddButton(info)
 		end
 	end
-	
+
 	local tmp = {}
 	--- Return a single-choice dropdown menu
 	-- This is for choosing a single choice among many
@@ -506,7 +506,7 @@ do
 			i = i + 1
 			name = self:GetName() .. "_DropDown" .. i
 		until not _G[name]
-	
+
 		local dropDown = CreateFrame("Frame", name, self, "UIDropDownMenuTemplate")
 		self.controls[dropDown] = true
 		if args.name ~= "" then
@@ -580,8 +580,8 @@ do
 			i = i + 1
 			name = self:GetName() .. "_Button" .. i
 		until not _G[name]
-	
-		local button = CreateFrame("Button", name, self, "UIPanelButtonTemplate2")
+
+		local button = CreateFrame("Button", name, self, "UIPanelButtonTemplate")
 		self.controls[button] = true
 		button:SetText(args.name)
 		button.tooltipText = args.description
@@ -656,7 +656,7 @@ do
 			i = i + 1
 			name = self:GetName() .. "_Toggle" .. i
 		until not _G[name]
-	
+
 		local toggle = CreateFrame("CheckButton", name, self, "InterfaceOptionsCheckButtonTemplate")
 		self.controls[toggle] = true
 		_G[toggle:GetName() .. "Text"]:SetText(args.name)
@@ -674,7 +674,7 @@ do
 		toggle.oldValue = current
 		toggle.changeFunc = args.setFunc
 		toggle.SetValue = toggle_SetValue
-		toggle:SetScript("OnClick", toggle_OnClick)	
+		toggle:SetScript("OnClick", toggle_OnClick)
 		toggle:SetChecked(current)
 		toggle:SetScript("OnEnter", generic_OnEnter)
 		toggle:SetScript("OnLeave", generic_OnLeave)
@@ -718,7 +718,7 @@ do
 		else
 			self.changeFunc(r, g, b)
 		end
-	end	
+	end
 	local function button_SetValue(self, ...)
 		if select('#', ...) == 1 and type((...)) == "table" then
 			return button_SetValue(self, unpack(value))
@@ -727,17 +727,17 @@ do
 	end
 	local function button_OnClick(self)
 		OpenColorPicker(self.info)
-	end	
+	end
 	local function swatchFunc(self)
 		local r, g, b = ColorPickerFrame:GetColorRGB()
 		local opacity = 1 - OpacitySliderFrame:GetValue()
-	
+
 		update(self, r, g, b, opacity)
 	end
 	local function cancelFunc(self)
 		local previousValues = ColorPickerFrame.previousValues
 		local r, g, b, opacity = previousValues.r, previousValues.g, previousValues.b, hasAlpha and 1 - previousValues.opacity or 1
-	
+
 		update(self, r, g, b, opacity)
 	end
 	--- Return a color swatch that opens a color picker
@@ -831,22 +831,22 @@ do
 		elseif args.defaultFunc and type(args.defaultFunc) ~= "function" then
 			error(("defaultFunc must be %q or %q, got %q (%s)"):format("nil", "function", type(args.defaultFunc), tostring(args.defaultFunc)), 2)
 		end
-		
+
 		local name
 		local i = 0
 		repeat
 			i = i + 1
 			name = self:GetName() .. "_ColorPicker" .. i
 		until not _G[name]
-	
+
 		if not args.hasAlpha then
 			args.defaultA = 1
 		end
-		
+
 		local button = CreateFrame("Button", name, self)
 		self.controls[button] = true
-		
-		
+
+
 		local currentR, currentG, currentB, currentA
 		if args.getFunc then
 			button.getFunc = args.getFunc
@@ -864,7 +864,7 @@ do
 				currentR = args.currentA
 			end
 		end
-		
+
 		button.tooltipText = args.description
 		local text = button:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 		text:SetText(args.name)
@@ -928,7 +928,7 @@ end
 --- Add a slash command to open a specific options panel
 -- @param name name of the panel to open
 -- @param ... tuple of slash commands
--- @usage LibStub("LibSimpleOptions-1.0").AddSlashCommand("My Options", "/MyOpt", "/MO")
+-- @usage LibStub("LibSimpleOptions-1.01").AddSlashCommand("My Options", "/MyOpt", "/MO")
 function LibSimpleOptions.AddSlashCommand(name, ...)
 	local num = 0
 	local name_upper = name:upper()

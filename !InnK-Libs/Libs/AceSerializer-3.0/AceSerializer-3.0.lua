@@ -11,7 +11,7 @@
 -- @class file
 -- @name AceSerializer-3.0
 -- @release $Id: AceSerializer-3.0.lua 1284 2022-09-25 09:15:30Z nevcairiel $
-local MAJOR,MINOR = "AceSerializer-3.0", 10005
+local MAJOR,MINOR = "AceSerializer-3.0", 6
 local AceSerializer, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not AceSerializer then return end
@@ -57,7 +57,8 @@ local function SerializeValue(v, res, nres)
 
 	if t=="string" then		-- ^S = string (escaped to remove nonprints, "^"s, etc)
 		res[nres+1] = "^S"
-		res[nres+2] = gsub(v,"[%c \94\126\127]", SerializeStringHelper)
+		-- Match ASCII bytes only. Locale-dependent control classes can split UTF-8.
+		res[nres+2] = gsub(v,"[%z\001-\032\094\126\127]", SerializeStringHelper)
 		nres=nres+2
 
 	elseif t=="number" then	-- ^N = number (just tostring()ed) or ^F (float components)
@@ -134,8 +135,9 @@ end
 
 -- Deserialization functions
 local function DeserializeStringHelper(escape)
-	if escape<"~\122" then
-		return strchar(strbyte(escape,2,2)-64)
+	local code = strbyte(escape, 2)
+	if code >= 64 and code <= 96 then
+		return strchar(code-64)
 	elseif escape=="~\122" then	-- v3 / ticket 115: special case encode since 30+64=94 ("^") - OOPS.
 		return "\030"
 	elseif escape=="~\123" then
@@ -244,7 +246,7 @@ end
 -- @param str The serialized data (from :Serialize)
 -- @return true followed by a list of values, OR false followed by an error message
 function AceSerializer:Deserialize(str)
-	str = gsub(str, "[%c ]", "")	-- ignore all control characters; nice for embedding in email and stuff
+	str = gsub(str, "[%z\001-\032\127]", "")
 
 	local iter = gmatch(str, "(^.)([^^]*)")	-- Any ^x followed by string of non-^
 	local ctl,data = iter()

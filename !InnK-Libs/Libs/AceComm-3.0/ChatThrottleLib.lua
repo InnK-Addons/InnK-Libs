@@ -7,9 +7,7 @@
 -- a Priority ("BULK", "NORMAL", "ALERT") as well as prefix for SendChatMessage.
 --
 -- Priorities get an equal share of available bandwidth when fully loaded.
--- Communication channels are separated on extension+chattype+destination and
--- get round-robinned. (Destination only matters for whispers and channels,
--- obviously)
+-- Each priority rotates through independent queues, keyed by prefix by default.
 --
 -- Will install hooks for SendChatMessage and SendAddonMessage to measure
 -- bandwidth bypassing the library and use less bandwidth itself.
@@ -23,37 +21,21 @@
 -- LICENSE: ChatThrottleLib is released into the Public Domain
 --
 
-local CTL_VERSION = 10031
+local CTL_VERSION = 32
 
 local _G = _G
 
-if _G.ChatThrottleLib then
-	if _G.ChatThrottleLib.version >= CTL_VERSION then
-		-- There's already a newer (or same) version loaded. Buh-bye.
-		return
-	elseif not _G.ChatThrottleLib.securelyHooked then
-		print("ChatThrottleLib: Warning: There's an ANCIENT ChatThrottleLib.lua (pre-wow 2.0, <v16) in an addon somewhere. Get the addon updated or copy in a newer ChatThrottleLib.lua (>=v16) in it!")
-		-- ATTEMPT to unhook; this'll behave badly if someone else has hooked...
-		-- ... and if someone has securehooked, they can kiss that goodbye too... >.<
-		_G.SendChatMessage = _G.ChatThrottleLib.ORIG_SendChatMessage
-		if _G.ChatThrottleLib.ORIG_SendAddonMessage then
-			_G.SendAddonMessage = _G.ChatThrottleLib.ORIG_SendAddonMessage
-		end
-	end
-	_G.ChatThrottleLib.ORIG_SendChatMessage = nil
-	_G.ChatThrottleLib.ORIG_SendAddonMessage = nil
+if _G.ChatThrottleLib and _G.ChatThrottleLib.version >= CTL_VERSION then
+	return
 end
 
 if not _G.ChatThrottleLib then
 	_G.ChatThrottleLib = {}
 end
 
-ChatThrottleLib = _G.ChatThrottleLib  -- in case some addon does "local ChatThrottleLib" above us and we're copypasted (AceComm-2, sigh)
 local ChatThrottleLib = _G.ChatThrottleLib
 
 ChatThrottleLib.version = CTL_VERSION
-
-
 
 ------------------ TWEAKABLES -----------------
 
@@ -74,11 +56,10 @@ local math_max = math.max
 local next = next
 local strlen = string.len
 local GetFramerate = GetFramerate
-local unpack,type,pairs,wipe = unpack,type,pairs,wipe
+local unpack,type,pairs,wipe = unpack,type,pairs,table.wipe
 local strlower = string.lower
-local assert,loadstring,rawset,tconcat = assert,loadstring,rawset,table.concat
 local select = select
-local UnitInRaid,GetNumPartyMembers = UnitInRaid,GetNumPartyMembers
+local UnitInRaid,GetNumSubgroupMembers = UnitInRaid,GetNumSubgroupMembers
 
 
 -----------------------------------------------------------------------
@@ -134,8 +115,6 @@ local function Ring_Link(self, other)  -- Move and append all contents of anothe
 	end
 end
 
-
-
 -----------------------------------------------------------------------
 -- Recycling bin for pipes
 -- A pipe is a plain integer-indexed queue of messages
@@ -164,9 +143,6 @@ local function NewPipe()
 	return {}
 end
 
-
-
-
 -----------------------------------------------------------------------
 -- Recycling bin for messages
 
@@ -174,8 +150,7 @@ ChatThrottleLib.MsgBin = nil -- pre-v19, drastically different
 local MsgBin = setmetatable({}, {__mode="k"})
 
 local function DelMsg(msg)
-	msg[1] = nil
-	-- there's more parameters, but they're very repetetive so the string pool doesn't suffer really, and it's faster to just not delete them.
+	wipe(msg)
 	MsgBin[msg] = true
 end
 
@@ -280,8 +255,6 @@ function ChatThrottleLib.Hook_SendAddonMessage(prefix, text, chattype, destinati
 	self.nBypass = self.nBypass + size	-- just a statistic
 end
 
-
-
 -----------------------------------------------------------------------
 -- ChatThrottleLib:UpdateAvail
 -- Update self.avail with how much bandwidth is currently available
@@ -329,10 +302,12 @@ local SendAddonMessageResult = {
 }
 
 local function MapToSendResult(ok, ...)
+	bMyTraffic = false
 	local result
 
 	if not ok then
-		-- The send function itself errored; don't look at anything else.
+		local err = ...
+		geterrorhandler()(err)
 		result = SendAddonMessageResult.GeneralError
 	else
 		-- Grab the last return value from the send function and remap
@@ -341,7 +316,7 @@ local function MapToSendResult(ok, ...)
 
 		result = select(-1, true, ...)
 
-		if result == true then
+		if result == true or result == nil then
 			result = SendAddonMessageResult.Success
 		elseif result == false then
 			result = SendAddonMessageResult.GeneralError
@@ -355,62 +330,24 @@ local function IsThrottledSendResult(result)
 	return result == SendAddonMessageResult.AddonMessageThrottle
 end
 
---[[
-	 xpcall safecall implementation
-]]
-local xpcall = xpcall
-
-local function errorhandler(err)
-	return geterrorhandler()(err)
-end
-
-local function CreateDispatcher(argCount)
-	local code = [[
-		local xpcall, eh = ...
-		local method, ARGS
-		local function call() return method(ARGS) end
-
-		local function dispatch(func, ...)
-			method = func
-			if not method then return end
-			ARGS = ...
-			return xpcall(call, eh)
-		end
-
-		return dispatch
-	]]
-
-	local ARGS = {}
-	for i = 1, argCount do ARGS[i] = "arg"..i end
-	code = code:gsub("ARGS", tconcat(ARGS, ", "))
-	return assert(loadstring(code, "safecall Dispatcher["..argCount.."]"))(xpcall, errorhandler)
-end
-
-local Dispatchers = setmetatable({}, {__index=function(self, argCount)
-	local dispatcher = CreateDispatcher(argCount)
-	rawset(self, argCount, dispatcher)
-	return dispatcher
-end})
-Dispatchers[0] = function(func)
-	return xpcall(func, errorhandler)
-end
-
+local pcall = pcall
 local function safecall(func, ...)
-	return Dispatchers[select("#", ...)](func, ...)
+	local ok, err = pcall(func, ...)
+	if not ok then
+		geterrorhandler()(err)
+	end
 end
 
 local function PerformSend(sendFunction, ...)
 	bMyTraffic = true
-	local sendResult = MapToSendResult(safecall(sendFunction, ...))
-	bMyTraffic = false
-	return sendResult
+	return MapToSendResult(pcall(sendFunction, ...))
 end
 
 local function GetGroupSendResult(chattype)
 	local lowerDest = strlower(chattype or "")
 	if lowerDest == "raid" and not UnitInRaid("player") then
 		return SendAddonMessageResult.NotInGroup
-	elseif lowerDest == "party" and GetNumPartyMembers() == 0 then
+	elseif lowerDest == "party" and GetNumSubgroupMembers() == 0 then
 		return SendAddonMessageResult.NotInGroup
 	end
 end
@@ -420,7 +357,8 @@ function ChatThrottleLib:Despool(Prio)
 	while ring.pos and Prio.avail > ring.pos[1].nSize do
 		local pipe = ring.pos
 		local msg = pipe[1]
-		local sendResult = GetGroupSendResult(msg[3]) or PerformSend(msg.f, unpack(msg, 1, msg.n))
+		local dest = msg.f == _G.SendChatMessage and msg[2] or msg[3]
+		local sendResult = GetGroupSendResult(dest) or PerformSend(msg.f, unpack(msg, 1, msg.n))
 
 		if IsThrottledSendResult(sendResult) then
 			-- Message was throttled; move the pipe into the blocked ring.
@@ -429,7 +367,6 @@ function ChatThrottleLib:Despool(Prio)
 		else
 			-- Dequeue message after submission.
 			table_remove(pipe, 1)
-			DelMsg(msg)
 
 			if not pipe[1] then  -- did we remove last msg in this pipe?
 				Prio.Ring:Remove(pipe)
@@ -450,6 +387,7 @@ function ChatThrottleLib:Despool(Prio)
 			if msg.callbackFn then
 				safecall(msg.callbackFn, msg.callbackArg, didSend, sendResult)
 			end
+			DelMsg(msg)
 		end
 	end
 end
@@ -537,9 +475,6 @@ function ChatThrottleLib.OnUpdate(this,delay)
 	end
 end
 
-
-
-
 -----------------------------------------------------------------------
 -- Spooling logic
 
@@ -577,7 +512,7 @@ function ChatThrottleLib:SendChatMessage(prio, prefix,   text, chattype, languag
 
 	-- Check if there's room in the global available bandwidth gauge to send directly
 	if not self.bQueueing and nSize < self:UpdateAvail() then
-		local sendResult = PerformSend(_G.SendChatMessage, text, chattype, language, destination)
+		local sendResult = GetGroupSendResult(chattype) or PerformSend(_G.SendChatMessage, text, chattype, language, destination)
 
 		if not IsThrottledSendResult(sendResult) then
 			local didSend = (sendResult == SendAddonMessageResult.Success)
@@ -655,45 +590,18 @@ function ChatThrottleLib:SendAddonMessage(prio, prefix, text, chattype, target, 
 		error('Usage: ChatThrottleLib:SendAddonMessage("{BULK||NORMAL||ALERT}", "prefix", "text", "chattype"[, "target"])', 2)
 	elseif callbackFn and type(callbackFn)~="function" then
 		error('ChatThrottleLib:SendAddonMessage(): callbackFn: expected function, got '..type(callbackFn), 2)
-	elseif #prefix + 1 + #text>255 then
-		error("ChatThrottleLib:SendAddonMessage(): prefix + message length cannot exceed 254 bytes", 2)
+	elseif #prefix > 16 or #text > 255 then
+		error("ChatThrottleLib:SendAddonMessage(): prefix exceeds 16 bytes or message exceeds 255 bytes", 2)
 	end
 
 	local sendFunction = _G.SendAddonMessage
 	SendAddonMessageInternal(self, sendFunction, prio, prefix, text, chattype, target, queueName, callbackFn, callbackArg)
 end
 
-
-function ChatThrottleLib:SendAddonMessageLogged(prio, prefix, text, chattype, target, queueName, callbackFn, callbackArg)
-	if not self or not prio or not prefix or not text or not chattype or not self.Prio[prio] then
-		error('Usage: ChatThrottleLib:SendAddonMessageLogged("{BULK||NORMAL||ALERT}", "prefix", "text", "chattype"[, "target"])', 2)
-	elseif callbackFn and type(callbackFn)~="function" then
-		error('ChatThrottleLib:SendAddonMessageLogged(): callbackFn: expected function, got '..type(callbackFn), 2)
-	elseif #prefix + 1 + #text>255 then
-		error("ChatThrottleLib:SendAddonMessageLogged(): prefix + message length cannot exceed 254 bytes", 2)
-	end
-
-	-- 3.3.5a has no logged transport, so use normal addon messages.
-	local sendFunction = _G.SendAddonMessage
-	SendAddonMessageInternal(self, sendFunction, prio, prefix, text, chattype, target, queueName, callbackFn, callbackArg)
-end
-
-
-
+-- There is no separate logged transport, use normal addon messages.
+ChatThrottleLib.SendAddonMessageLogged = ChatThrottleLib.SendAddonMessage
 
 -----------------------------------------------------------------------
 -- Get the ball rolling!
 
 ChatThrottleLib:Init()
-
---[[ WoWBench debugging snippet
-if(WOWB_VER) then
-	local function SayTimer()
-		print("SAY: "..GetTime().." "..arg1)
-	end
-	ChatThrottleLib.Frame:SetScript("OnEvent", SayTimer)
-	ChatThrottleLib.Frame:RegisterEvent("CHAT_MSG_SAY")
-end
-]]
-
-

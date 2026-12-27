@@ -11,7 +11,7 @@ You should have received a copy of the GNU Lesser General Public License along w
 --]]
 
 local MAJOR_VERSION = "LibTranslit-1.0"
-local MINOR_VERSION = 20004
+local MINOR_VERSION = 10004
 
 if not LibStub then
 	error(MAJOR_VERSION .. " requires LibStub.")

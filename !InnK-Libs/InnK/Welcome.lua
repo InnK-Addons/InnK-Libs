@@ -3,8 +3,10 @@ local DELAY = 8
 local function Welcome()
 	local names, seen = {}, {}
 	for index = 1, GetNumAddOns() do
-		if IsAddOnLoaded(index) and GetAddOnMetadata(index, "X-InnK") == "1" then
+		local marker = GetAddOnMetadata(index, "X-InnK")
+		if (marker == "Reborn" or marker == "1") and IsAddOnLoaded(index) then
 			local name = GetAddOnMetadata(index, "X-InnK-Name") or GetAddOnInfo(index)
+			if name and (name:match("_Options$") or name:match("_Dev$")) then name = nil end
 			if name and name ~= "" and not seen[name] then
 				seen[name] = true
 				names[#names + 1] = name
@@ -43,5 +45,5 @@ events:SetScript("OnEvent", function(self, event, initialLogin, reloadingUI)
 		return
 	end
 	local remaining = math.max(0.1, math.min(DELAY, InnKLibsWelcomeAt - now))
-	C_Timer:After(remaining, Welcome)
+	C_Timer.After(remaining, Welcome)
 end)

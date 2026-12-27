@@ -4,7 +4,7 @@ local AceGUI = LibStub("AceGUI-3.0")
 -- Lua APIs
 local min, max, floor = math.min, math.max, math.floor
 local select, pairs, ipairs, type, tostring = select, pairs, ipairs, type, tostring
-local tsort = table.sort
+local tsort, tonumber, error = table.sort, tonumber, error
 
 -- WoW APIs
 local PlaySound = PlaySound
@@ -35,7 +35,7 @@ end
 
 do
 	local widgetType = "Dropdown-Pullout"
-	local widgetVersion = 10007
+	local widgetVersion = 7
 
 	--[[ Static data ]]--
 
@@ -350,7 +350,7 @@ end
 
 do
 	local widgetType = "Dropdown"
-	local widgetVersion = 10038
+	local widgetVersion = 39
 
 	--[[ Static data ]]--
 
@@ -583,20 +583,14 @@ do
 	end
 
 	-- exported
-	local sortlist = {}
-	local function sortTbl(x,y)
-		local num1, num2 = tonumber(x), tonumber(y)
-		if num1 and num2 then -- numeric comparison, either two numbers or numeric strings
-			return num1 < num2
-		else -- compare everything else tostring'ed
-			return tostring(x) < tostring(y)
+	local function sortKeys(x, y)
+		local left, right = tonumber(x), tonumber(y)
+		if left and right then
+			if left ~= right then return left < right end
+		elseif left or right then
+			return left ~= nil
 		end
-	end
-
-	local sortValue = function(a,b)
-		if a and b and a[2] and b[2] then
-			return a[2] < b[2]
-		end
+		return tostring(x) < tostring(y)
 	end
 
 	local function SetList(self, list, order, itemType, sortByValue)
@@ -606,31 +600,23 @@ do
 		if not list then return end
 
 		if type(order) ~= "table" then
+			order = {}
+			for key in pairs(list) do
+				order[#order + 1] = key
+			end
 			if sortByValue then
-				for k, v in pairs(list) do
-					sortlist[#sortlist + 1] = {k,v}
-				end
-				tsort(sortlist, sortValue)
-
-				for i, sortedList in ipairs(sortlist) do
-					AddListItem(self, sortedList[1], sortedList[2], itemType)
-					sortlist[i] = nil
-				end
+				tsort(order, function(a, b)
+					local left, right = tostring(list[a]), tostring(list[b])
+					if left ~= right then return left < right end
+					return sortKeys(a, b)
+				end)
 			else
-				for v in pairs(list) do
-					sortlist[#sortlist + 1] = v
-				end
-				tsort(sortlist, sortTbl)
+				tsort(order, sortKeys)
+			end
+		end
 
-				for i, key in ipairs(sortlist) do
-					AddListItem(self, key, list[key], itemType)
-					sortlist[i] = nil
-				end
-			end
-		else
-			for i, key in ipairs(order) do
-				AddListItem(self, key, list[key], itemType)
-			end
+		for _, key in ipairs(order) do
+			AddListItem(self, key, list[key], itemType)
 		end
 		if self.multiselect then
 			ShowMultiText(self)

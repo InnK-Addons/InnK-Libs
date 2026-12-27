@@ -18,7 +18,7 @@
 	I kindof half want to make a full parser for this
 --]]
 
-local MAJOR, MINOR = "LibItemSearch-1.0", 10002
+local MAJOR, MINOR = "LibItemSearch-1.0", 10003
 local ItemSearch = LibStub:NewLibrary(MAJOR, MINOR)
 if not ItemSearch then return end
 
@@ -276,6 +276,7 @@ local tooltipScanner = _G['LibItemSearchTooltipScanner'] or CreateFrame('GameToo
 local function link_FindSearchInTooltip(itemLink, search)
 	--look in the cache for the result
 	local itemID = itemLink:match('item:(%d+)')
+	if not itemID then return false end -- caged battle pet
 	local cachedResult = tooltipCache[search][itemID]
 	if cachedResult ~= nil then
 		return cachedResult
@@ -285,11 +286,13 @@ local function link_FindSearchInTooltip(itemLink, search)
 	tooltipScanner:SetOwner(UIParent, 'ANCHOR_NONE')
 	tooltipScanner:SetHyperlink(itemLink)
 
+	-- the binding line can follow the heroic and item level lines
 	local result = false
-	if tooltipScanner:NumLines() > 1 and _G[tooltipScanner:GetName() .. 'TextLeft2']:GetText() == search then
-		result = true
-	elseif tooltipScanner:NumLines() > 2 and _G[tooltipScanner:GetName() .. 'TextLeft3']:GetText() == search then
-		result = true
+	for i = 2, math.min(4, tooltipScanner:NumLines()) do
+		if _G[tooltipScanner:GetName() .. 'TextLeft' .. i]:GetText() == search then
+			result = true
+			break
+		end
 	end
 	tooltipScanner:Hide()
 
@@ -326,7 +329,6 @@ local function IsWardrobeLoaded()
 end
 
 local function findEquipmentSetByName(search)
-	local startsWithSearch = '^' .. search
 	local partialMatch = nil
 
 	for i = 1, GetNumEquipmentSets() do
@@ -337,7 +339,7 @@ local function findEquipmentSetByName(search)
 			return setName
 		end
 
-		if lSetName:match(startsWithSearch) then
+		if lSetName:sub(1, #search) == search then
 			partialMatch = setName
 		end
 	end
@@ -352,7 +354,7 @@ local function findEquipmentSetByName(search)
 				return setName
 			end
 
-			if lSetName:match(startsWithSearch) then
+			if lSetName:sub(1, #search) == search then
 				partialMatch = setName
 			end
 		end

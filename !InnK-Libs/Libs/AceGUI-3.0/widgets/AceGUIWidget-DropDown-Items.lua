@@ -30,7 +30,7 @@ local ItemBase = {
 	-- NOTE: The ItemBase version is added to each item's version number
 	--       to ensure proper updates on ItemBase changes.
 	--       Use at least 1000er steps.
-	version = 12000,
+	version = 3000,
 	counter = 0,
 }
 

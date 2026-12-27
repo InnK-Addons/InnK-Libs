@@ -1,5 +1,5 @@
 local MAJOR_VERSION = "LibGetFrame-1.1"
-local MINOR_VERSION = 10076
+local MINOR_VERSION = 10077
 if not LibStub then
   error(MAJOR_VERSION .. " requires LibStub.")
 end
@@ -15,49 +15,7 @@ local GetPlayerInfoByGUID, UnitExists, UnitIsUnit, SecureButton_GetUnit, IsAddOn
   GetPlayerInfoByGUID, UnitExists, UnitIsUnit, SecureButton_GetUnit, IsAddOnLoaded
 local tinsert, CopyTable, max, wipe = tinsert, CopyTable, math.max, wipe
 
--- C_Timer mimik
-local C_Timer
-do
-  local Timer = {}
-  C_Timer = Timer
-
-  local timers = {}
-  local timerCount = 0
-
-  local frame = CreateFrame("Frame")
-  frame:Hide()
-
-  local function OnUpdate(self, elapsed)
-    for i = timerCount, 1, -1 do
-      local t = timers[i]
-      t.remaining = t.remaining - elapsed
-      if t.remaining <= 0 then
-        timers[i] = timers[timerCount]
-        timers[timerCount] = nil
-        timerCount = timerCount - 1
-
-        local cb = t.callback
-        t.callback = nil
-        cb()
-      end
-    end
-
-    if timerCount == 0 then
-      self:Hide()
-    end
-  end
-
-  function C_Timer.After(delay, callback)
-    timerCount = timerCount + 1
-    timers[timerCount] = {
-      remaining = max(0.01, delay),
-      callback  = callback,
-    }
-
-    frame:Show()
-  end
-  frame:SetScript("OnUpdate", OnUpdate)
-end
+local C_Timer = C_Timer
 
 local function Mixin(object, ...)
 	for i = 1, select("#", ...) do
@@ -442,20 +400,19 @@ local function recurseGetName(frame)
   end
 end
 
-local function ScanFrames(depth, frame, ...)
-  coroutine.yield()
-  if not frame then
-    return
-  end
-  if depth < maxDepth and type(rawget(frame, 0)) == "userdata" then
-    local frameType = frame:GetObjectType()
-    if (frameType == "Frame" or frameType == "Button") and frame:IsVisible() then
-      ScanFrames(depth + 1, frame:GetChildren())
-    end
-    if frameType == "Button" then
-      local unit = SecureButton_GetUnit(frame)
-      if unit and frame:IsVisible() then
-        local name = recurseGetName(frame)
+local function ScanFrames(depth, ...)
+  if depth >= maxDepth then return end
+  for i = 1, select("#", ...) do
+    coroutine.yield()
+    local frame = select(i, ...)
+    if frame and type(rawget(frame, 0)) == "userdata" and not frame:IsForbidden() and frame:IsVisible() then
+      local frameType = frame:GetObjectType()
+      if frameType == "Frame" or frameType == "Button" then
+        ScanFrames(depth + 1, frame:GetChildren())
+      end
+      if frameType == "Button" then
+        local unit = SecureButton_GetUnit(frame)
+        local name = unit and recurseGetName(frame)
         if name then
           FrameToFrameName:Add(frame, name)
           FrameToUnit:Add(frame, unit)
@@ -463,7 +420,6 @@ local function ScanFrames(depth, frame, ...)
       end
     end
   end
-  ScanFrames(depth, ...)
 end
 
 local status = "ready"
@@ -485,7 +441,18 @@ coroutineFrame:SetScript("OnUpdate", function()
   -- Limit to 5ms per frame
   StartProfiling("scan frames")
   while debugprofilestop() - start < 5 and coroutine.status(co) ~= "dead" do
-    coroutine.resume(co, 0, UIParent)
+    local ok, err = coroutine.resume(co, 0, UIParent)
+    if not ok then
+      -- A partial scan must not invalidate previously resolved unit frames.
+      wipe(FrameToFrameName.cache)
+      wipe(FrameToUnit.cache)
+      FrameToUnit:Reset()
+      coroutineFrame:Hide()
+      status = "ready"
+      StopProfiling("scan frames")
+      geterrorhandler()(err)
+      return
+    end
   end
   StopProfiling("scan frames")
   if coroutine.status(co) == "dead" then
@@ -603,7 +570,7 @@ local function GetUnitFrames(target, ignoredFrames)
 
   local frames
   for frame, frameName in pairs(FrameToFrameName.data) do
-    local unit = SecureButton_GetUnit(frame)
+    local unit = not frame:IsForbidden() and frame:IsVisible() and SecureButton_GetUnit(frame)
     if unit and UnitIsUnit(unit, target) and not isFrameFiltered(frameName, ignoredFrames) then
       frames = frames or {}
       frames[frame] = frameName
@@ -621,7 +588,7 @@ local function ElvuiWorkaround(frame)
 end
 
 local function CellGetUnitFrames(target, frames, framePriorities)
-  if not IsAddOnLoaded("Cell") or not Cell.GetUnitFramesForLGF then
+  if not IsAddOnLoaded("Cell") or not Cell or not Cell.GetUnitFramesForLGF then
     return frames
   end
   return Cell.GetUnitFramesForLGF(target, frames, framePriorities)
@@ -663,8 +630,8 @@ end
 lib.getDefaultOptions = getDefaultOptions
 
 local IterateGroupMembers = function(reversed, forceParty)
-  local unit = (not forceParty and GetNumRaidMembers() > 0) and 'raid' or 'party'
-  local numGroupMembers = unit == 'party' and (GetNumPartyMembers() + 1) or (GetNumRaidMembers())
+  local unit = (not forceParty and IsInRaid()) and 'raid' or 'party'
+  local numGroupMembers = unit == 'party' and GetNumSubgroupMembers() or GetNumGroupMembers()
   local i = reversed and numGroupMembers or (unit == 'party' and 0 or 1)
   return function()
     local ret
@@ -678,16 +645,14 @@ local IterateGroupMembers = function(reversed, forceParty)
   end
 end
 
-local unitPetState = {} -- track if unit's pet exists
-
-local saveGetUnitFrame
-local function fixGetUnitFrameIntegrity()
-  lib.GetUnitFrame = saveGetUnitFrame
-  lib.GetFrame = saveGetUnitFrame
-  if WeakAuras and WeakAuras.GetUnitFrame then
-    WeakAuras.GetUnitFrame = saveGetUnitFrame
-  end
+local function HasUnitPet(unit)
+  if unit == "player" then return UnitExists("pet") and true or false end
+  local prefix, index = unit:match("^(%a+)(%d+)$")
+  if prefix ~= "party" and prefix ~= "raid" then return false end
+  return UnitExists(prefix .. "pet" .. index) and true or false
 end
+
+local unitPetState = {} -- track if unit's pet exists
 
 local GetFramesCacheListener
 local function Init(noDelay)
@@ -695,22 +660,20 @@ local function Init(noDelay)
   GetFramesCacheListener:RegisterEvent("PLAYER_REGEN_DISABLED")
   GetFramesCacheListener:RegisterEvent("PLAYER_REGEN_ENABLED")
   GetFramesCacheListener:RegisterEvent("PLAYER_ENTERING_WORLD")
-  GetFramesCacheListener:RegisterEvent("RAID_ROSTER_UPDATE")
-  GetFramesCacheListener:RegisterEvent("PARTY_MEMBERS_CHANGED")
+  GetFramesCacheListener:RegisterEvent("GROUP_ROSTER_UPDATE")
   GetFramesCacheListener:RegisterEvent("UNIT_PET")
   GetFramesCacheListener:RegisterEvent("INSTANCE_ENCOUNTER_ENGAGE_UNIT")
   GetFramesCacheListener:RegisterEvent("UNIT_ENTERED_VEHICLE")
   GetFramesCacheListener:RegisterEvent("UNIT_EXITED_VEHICLE")
   GetFramesCacheListener:SetScript("OnEvent", function(self, event, unit, ...)
-    fixGetUnitFrameIntegrity()
     if (event == "UNIT_ENTERED_VEHICLE" or event == "UNIT_EXITED_VEHICLE")
     and not (UnitIsUnit("player", unit) or UnitInParty(unit) or UnitInRaid(unit)) then
       return
     end
-    if event == "RAID_ROSTER_UPDATE" or event == "PARTY_MEMBERS_CHANGED" then
+    if event == "GROUP_ROSTER_UPDATE" or event == "PLAYER_ENTERING_WORLD" then
       wipe(unitPetState)
       for member in IterateGroupMembers() do
-        unitPetState[member] = UnitExists(member .. "pet") and true or nil
+        unitPetState[member] = HasUnitPet(member)
       end
     end
     if event == "UNIT_PET" then
@@ -718,7 +681,7 @@ local function Init(noDelay)
         return
       end
       -- skip if unit's pet existance has not changed
-      local exists = UnitExists(unit .. "pet") and true or nil
+      local exists = HasUnitPet(unit)
       if unitPetState[unit] == exists then
         return
       else
@@ -832,7 +795,6 @@ function lib.GetUnitFrame(target, opt)
     return frames
   end
 end
-saveGetUnitFrame = lib.GetUnitFrame
 lib.GetFrame = lib.GetUnitFrame -- compatibility
 
 -- nameplates
@@ -840,10 +802,13 @@ function lib.GetUnitNameplate(unit)
   if not unit then
     return
   end
-  local nameplate = C_NamePlate.GetNamePlateForUnit(unit)
+  local nameplate = C_NamePlate.GetNamePlateForUnit(unit, issecure())
   if nameplate then
     -- credit to Exality for https://wago.io/explosiveorbs
-    if nameplate.UnitFrame and nameplate.UnitFrame.Health then
+    if nameplate.ElvUIFrame and nameplate.ElvUIFrame.Health then
+      -- ElvUI Reborn
+      return nameplate.ElvUIFrame.Health
+    elseif nameplate.UnitFrame and nameplate.UnitFrame.Health then
       -- ElvUI Bunny
       return nameplate.UnitFrame and nameplate.UnitFrame.Health
     elseif nameplate.unitFrame and nameplate.unitFrame.Health then

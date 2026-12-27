@@ -7,7 +7,7 @@ local LibStub = LibStub
 local gui = LibStub("AceGUI-3.0")
 local reg = LibStub("AceConfigRegistry-3.0")
 
-local MAJOR, MINOR = "AceConfigDialog-3.0", 10092
+local MAJOR, MINOR = "AceConfigDialog-3.0", 93
 local AceConfigDialog, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not AceConfigDialog then return end
@@ -1156,8 +1156,16 @@ local function CreateControl(userControlType, fallbackControlType)
 	return control
 end
 
-local function sortTblAsStrings(x,y)
-	return tostring(x) < tostring(y) -- Support numbers as keys
+local function sortOptionKeys(keys, values, byValue)
+	if byValue then
+		tsort(keys, function(a, b)
+			local left, right = tostring(values[a]), tostring(values[b])
+			if left ~= right then return left < right end
+			return tostring(a) < tostring(b)
+		end)
+	else
+		tsort(keys, function(a, b) return tostring(a) < tostring(b) end)
+	end
 end
 
 --[[
@@ -1285,6 +1293,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 				elseif v.type == "select" then
 					local values = GetOptionsMemberValue("values", v, options, path, appName)
 					local sorting = GetOptionsMemberValue("sorting", v, options, path, appName)
+					local sortByValue = GetOptionsMemberValue("sortByValue", v, options, path, appName)
 					if v.style == "radio" then
 						local disabled = CheckOptionDisabled(v, options, path, appName)
 						local width = GetOptionsMemberValue("width",v,options,path,appName)
@@ -1300,7 +1309,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 							for value, text in pairs(values) do
 								sorting[#sorting+1]=value
 							end
-							tsort(sorting, sortTblAsStrings)
+							sortOptionKeys(sorting, values, sortByValue)
 						end
 						for _, value in ipairs(sorting) do
 							local text = values[value]
@@ -1336,7 +1345,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 							itemType = nil
 						end
 						control:SetLabel(name)
-						control:SetList(values, sorting, itemType)
+						control:SetList(values, sorting, itemType, sortByValue)
 						local value = GetOptionsMemberValue("get",v, options, path, appName)
 						if not values[value] then
 							value = nil
@@ -1355,7 +1364,12 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 							tinsert(valuesort, value)
 						end
 					end
-					tsort(valuesort)
+					local sortByValue = GetOptionsMemberValue("sortByValue", v, options, path, appName)
+					if sortByValue then
+						sortOptionKeys(valuesort, values, true)
+					else
+						tsort(valuesort)
+					end
 
 					local controlType = v.dialogControl or v.control
 					if controlType then
@@ -1367,7 +1381,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 					if control then
 						control:SetMultiselect(true)
 						control:SetLabel(name)
-						control:SetList(values)
+						control:SetList(values, nil, nil, sortByValue)
 						control:SetDisabled(disabled)
 						control:SetCallback("OnValueChanged",ActivateControl)
 						control:SetCallback("OnClosed", MultiControlOnClosed)

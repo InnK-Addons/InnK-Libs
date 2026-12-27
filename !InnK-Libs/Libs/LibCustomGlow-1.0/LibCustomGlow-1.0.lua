@@ -5,9 +5,8 @@ https://www.wowace.com/projects/libbuttonglow-1-0
 
 -- luacheck: globals CreateFromMixins ObjectPoolMixin CreateTexturePool CreateFramePool
 
-local addonName = ...
 local MAJOR_VERSION = "LibCustomGlow-1.0"
-local MINOR_VERSION = 10101
+local MINOR_VERSION = 102
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local lib, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
@@ -50,33 +49,18 @@ local function AnimateTexCoords(texture, textureWidth, textureHeight, frameWidth
   end
 end
 
-local textureProbe = CreateFrame("Frame"):CreateTexture()
-local function FindTexture(file)
-  for _, addon in ipairs({ "!InnK-Libs", addonName or "WeakAuras", "WeakAuras", "Cell" }) do
-    local path = [[Interface\AddOns\]] .. addon .. [[\Libs\LibCustomGlow-1.0\]] .. file
-    if textureProbe:SetTexture(path) then
-      textureProbe:SetTexture(nil)
-      return path
-    end
-  end
-end
-
+local texturePath = [[Interface\AddOns\!InnK-Libs\Libs\LibCustomGlow-1.0\]]
 local textureList = {
   buttonGlow = [[Interface\SpellActivationOverlay\IconAlert]],
   buttonGlowAnts = [[Interface\SpellActivationOverlay\IconAlertAnts]],
-  buttonGlowAntsDesaturated = FindTexture("IconAlertAnts_desaturated") or [[Interface\SpellActivationOverlay\IconAlertAnts]],
-  proc = FindTexture("UIActionBarFX"),
-  procDesaturated = FindTexture("UIActionBarFX_desaturated"),
+  buttonGlowAntsDesaturated = texturePath .. "IconAlertAnts_desaturated",
+  proc = texturePath .. "UIActionBarFX",
+  procDesaturated = texturePath .. "UIActionBarFX_desaturated",
   white = [[Interface\BUTTONS\WHITE8X8]],
-  shine = FindTexture("Artifacts"),
-  shineDesaturated = FindTexture("Artifacts_desaturated"),
+  shine = texturePath .. "artifacts",
+  shineDesaturated = texturePath .. "artifacts_desaturated",
 }
 local shineCoords = {0.8115234375, 0.9169921875, 0.8798828125, 0.9853515625}
-if not textureList.shine then
-  textureList.shine = [[Interface\ItemSocketingFrame\UI-ItemSockets]]
-  shineCoords = {0.3984375, 0.4453125, 0.40234375, 0.44921875}
-end
-textureList.shineDesaturated = textureList.shineDesaturated or textureList.shine
 
 function lib.RegisterTextures(texture, id)
   textureList[id] = texture

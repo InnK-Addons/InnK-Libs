@@ -2,7 +2,7 @@ local Chat = LibStub:GetLibrary("LibInnKChat-1.0")
 local hooked = setmetatable({}, { __mode = "k" })
 local groups = {
 	SAY = true, YELL = true, CHANNEL = true, GUILD = true, OFFICER = true,
-	PARTY = true, RAID = true, BATTLEGROUND = true, WHISPER = true,
+	PARTY = true, RAID = true, INSTANCE_CHAT = true, WHISPER = true,
 	EMOTE = true, TEXT_EMOTE = true,
 }
 
@@ -51,10 +51,10 @@ local function ConnectElvUI()
 	local engine = type(ElvUI) == "table" and ElvUI[1]
 	local chat = engine and engine.Chat
 	if not chat or elvChat then return end
-	if type(chat.AddPluginMessageFilter) == "function" then
-		chat:AddPluginMessageFilter(function(text) return Decorate(text, "ElvUI") end)
-	elseif type(chat.AddPluginIcons) == "function" then
+	if type(chat.AddPluginIcons) == "function" then
 		chat:AddPluginIcons(Chat.GetIcon)
+	elseif type(chat.AddPluginMessageFilter) == "function" then
+		chat:AddPluginMessageFilter(function(text) return Decorate(text, "ElvUI") end)
 	else
 		return
 	end

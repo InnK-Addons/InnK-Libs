@@ -31,7 +31,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 --]]
 
-local MAJOR, MINOR = "LibDualSpec-1.0", 10018
+local MAJOR, MINOR = "LibDualSpec-1.0", 10019
 assert(LibStub, MAJOR.." requires LibStub")
 local lib, minor = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
@@ -70,7 +70,7 @@ local AceDBOptions3 = LibStub('AceDBOptions-3.0', true)
 local AceConfigRegistry3 = LibStub('AceConfigRegistry-3.0', true)
 
 local function GetNumTalentGroups()
-	return C_GlobalStorage.GetVar("ASMSG_SPEC_INFO") and C_Talent.GetNumTalentGroups() or 0
+	return C_Talent.IsSpecInfoLoaded() and C_Talent.GetNumTalentGroups() or 0
 end
 
 -- ----------------------------------------------------------------------------
@@ -378,12 +378,17 @@ local function eventHandler(self, event)
 	if numGroups == 0 then return end
 
 	local currentSpec = C_Talent.GetActiveTalentGroup() or 0
-	if currentSpec == lib.currentSpec and options["specProfile" .. numGroups] then return end
+	if currentSpec < 1 or currentSpec > numGroups then return end
+	if currentSpec == lib.currentSpec and lib.numGroups == numGroups then return end
+	for i = numGroups + 1, lib.numGroups or 0 do
+		options["specProfile" .. i] = nil
+	end
+	lib.numGroups = numGroups
 	lib.currentSpec = currentSpec
 
 	for i = 1, numGroups do
 		if not options["specProfile" .. i] then
-			local specName = L_SPEC_NAME[i]
+			local specName = L_SPEC_NAME[i] or tostring(i)
 			options["specProfile" .. i] = {
 				type = "select",
 				name = function() return lib.currentSpec == i and L_CURRENT:format(specName) or specName end,
