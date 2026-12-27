@@ -1,17 +1,24 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/InnK-Addons/.github/main/banners/InnK-Libs.webp" alt="InnK Libs" width="100%">
+  <img src="https://raw.githubusercontent.com/InnK-Addons/.github/main/banners/InnK-Libs-Reborn.webp" alt="InnK Libs Reborn" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/InnK-Addons/InnK-Libs/releases/latest"><img src="https://img.shields.io/github/v/release/InnK-Addons/InnK-Libs?style=for-the-badge&label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=ffb31a&labelColor=0a0d1c" alt="Версия"></a>
+  <a href="https://github.com/InnK-Addons/InnK-Libs/releases"><img src="https://img.shields.io/badge/Reborn-ZIP-ffb31a?style=for-the-badge&labelColor=0a0d1c" alt="Выпуски для Reborn"></a>
   <a href="https://discord.gg/innk"><img src="https://img.shields.io/badge/Discord-InnK_Addons-b46bff?style=for-the-badge&logo=discord&logoColor=white&labelColor=0a0d1c" alt="Discord"></a>
 </p>
 
-<p align="center"><b>Общие библиотеки для всех аддонов</b></p>
+<p align="center"><b>Общие библиотеки для аддонов Sirus Reborn</b></p>
 
 ### Установка
 
-Папку `!InnK-Libs` из архива [последней версии](https://github.com/InnK-Addons/InnK-Libs/releases/latest) положите в `Interface\AddOns`. Восклицательный знак в имени папки не убирайте: по нему игра загружает библиотеки раньше остальных аддонов.
+На [странице выпусков](https://github.com/InnK-Addons/InnK-Libs/releases) выберите самый свежий выпуск для своего клиента. У каждого клиента своя нумерация версий. Пока идёт тестирование Reborn, выбирайте для него выпуск с пометкой **Pre-release** и тегом `reborn-v…`. Метка **Latest** пока указывает на 3.3.5a.
+
+| Клиент | Пример тега | Архив в разделе Assets |
+| --- | --- | --- |
+| [Sirus 3.3.5a](https://github.com/InnK-Addons/InnK-Libs/tree/main) | `v1.4.1` | `InnK-Libs-latest.zip` |
+| [Sirus Reborn](https://github.com/InnK-Addons/InnK-Libs/tree/reborn) | `reborn-v0.2.0` | `InnK-Libs-reborn-latest.zip` |
+
+Закройте игру. Извлеките папку `!InnK-Libs` в `Interface\AddOns` выбранного клиента. Сохраните восклицательный знак в имени папки, чтобы библиотеки загрузились первыми. Если установлены оба клиента, каждому нужна своя папка `!InnK-Libs`.
 
 ### Возможности
 
@@ -44,8 +51,6 @@
 - LibBossIDs-1.0, DRData-1.0, LibPeriodicTable-3.1, LibTradeLinks-1.0, LibGraph-2.0
 - LibGetFrame-1.1, LibChatHandler-1.0, LibAdiEvent-1.0, LibDebug-1.0, LibJSON-1.0, LibRPC-1.0, Classy-1.0
 
-В папке `Libs` лежат и библиотеки, которые пак не загружает. Одни сразу после загрузки перехватывают функции или меняют окна игры, обходят карту, отвечают другим игрокам или добавляют команды чата. Другие самим наличием меняют работу аддонов, сделаны под один аддон или требуют незагружаемую библиотеку. Аддоны, которым они нужны, загружают свои копии.
-
 Библиотеки принадлежат своим авторам и распространяются на условиях своих проектов. Если автор положил файл лицензии или указал её в начале кода, она лежит в папке библиотеки. Пак меняет номера версий библиотек и исправляет в них ошибки, исправления перечислены в [CHANGELOG](CHANGELOG.md).
 
 ### Авторам аддонов
@@ -57,7 +62,7 @@
 Для включения аддона в приветствие добавьте в основной файл `.toc` две строки и укажите короткое название без цветовой разметки.
 
 ```toc
-## X-InnK: 1
+## X-InnK: Reborn
 ## X-InnK-Name: Example
 ```
 
