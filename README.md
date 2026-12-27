@@ -3,15 +3,22 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/InnK-Addons/InnK-Libs/releases/latest"><img src="https://img.shields.io/github/v/release/InnK-Addons/InnK-Libs?style=for-the-badge&label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=ffb31a&labelColor=0a0d1c" alt="Версия"></a>
+  <a href="https://github.com/InnK-Addons/InnK-Libs/releases"><img src="https://img.shields.io/badge/3.3.5-ZIP-ffb31a?style=for-the-badge&labelColor=0a0d1c" alt="Выпуски для 3.3.5"></a>
   <a href="https://discord.gg/innk"><img src="https://img.shields.io/badge/Discord-InnK_Addons-b46bff?style=for-the-badge&logo=discord&logoColor=white&labelColor=0a0d1c" alt="Discord"></a>
 </p>
 
-<p align="center"><b>Общие библиотеки для всех аддонов</b></p>
+<p align="center"><b>Общие библиотеки для Sirus 3.3.5a</b></p>
 
 ### Установка
 
-Папку `!InnK-Libs` из архива [последней версии](https://github.com/InnK-Addons/InnK-Libs/releases/latest) положите в `Interface\AddOns`. Восклицательный знак в имени папки не убирайте: по нему игра загружает библиотеки раньше остальных аддонов.
+На [странице выпусков](https://github.com/InnK-Addons/InnK-Libs/releases) выберите самый свежий выпуск для своего клиента. У каждого клиента своя нумерация версий. Пока идёт тестирование Reborn, выбирайте для него выпуск с пометкой **Pre-release** и тегом `reborn-v…`. Метка **Latest** пока указывает на 3.3.5a.
+
+| Клиент | Пример тега | Архив в разделе Assets |
+| --- | --- | --- |
+| [Sirus 3.3.5a](https://github.com/InnK-Addons/InnK-Libs/tree/main) | `v1.4.1` | `InnK-Libs-latest.zip` |
+| [Sirus Reborn](https://github.com/InnK-Addons/InnK-Libs/tree/reborn) | `reborn-v0.2.0` | `InnK-Libs-reborn-latest.zip` |
+
+Закройте игру. Извлеките папку `!InnK-Libs` в `Interface\AddOns` выбранного клиента. Сохраните восклицательный знак в имени папки, чтобы библиотеки загрузились первыми. Если установлены оба клиента, каждому нужна своя папка `!InnK-Libs`.
 
 ### Возможности
 
