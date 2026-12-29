@@ -1,6 +1,6 @@
 -- DRData-1.0 by Mayen (BSD License)
 local major = "DRData-1.0"
-local minor = 11037
+local minor = 11038
 assert(LibStub, string.format("%s requires LibStub.", major))
 
 local Data = LibStub:NewLibrary(major, minor)
@@ -12,16 +12,20 @@ local L = {
 	["Cyclone"] = "Cyclone",
 	["Disarms"] = "Disarms",
 	["Mesmerizes"] = "Mesmerizes",
-	["Mesmerizes (short)"] = "Mesmerizes (short)",
 	["Fears"] = "Fears",
 	["Horrors"] = "Horrors",
 	["Mind Control"] = "Mind Control",
 	["Stuns (short)"] = "Stuns (short)",
 	["Silences"] = "Silences",
 	["Taunts"] = "Taunts",
-	["Roots (short)"] = "Roots (short)",
-	["Knockbacks"] = "Knockbacks",
-	["Incapacitates"] = "Incapacitates",
+	["Random roots"] = "Random roots",
+	["Banish"] = "Banish",
+	["Charge"] = "Charge",
+	["Cheap Shot"] = "Cheap Shot",
+	["Dragon's Breath"] = "Dragon's Breath",
+	["Entrapment"] = "Entrapment",
+	["Hibernate"] = "Hibernate",
+	["Scatter Shot"] = "Scatter Shot",
 }
 
 local locale = GetLocale()
@@ -30,12 +34,9 @@ if locale == "esES" or locale == "esMX" then
 	L["Disarms"] = "Desarmes"
 	L["Fears"] = "Miedos"
 	L["Horrors"] = "Horrores"
-	L["Knockbacks"] = "Derribos"
 	L["Mesmerizes"] = "Hipnotizaciones"
-	L["Mesmerizes (short)"] = "Hipnotizaciones (cortas)"
 	L["Mind Control"] = "Control Mental"
 	L["Roots"] = "Raíces"
-	L["Roots (short)"] = "Raíces (cortas)"
 	L["Silences"] = "Silencios"
 	L["Stuns"] = "Aturdimientos"
 	L["Stuns (short)"] = "Aturdimientos (cortos)"
@@ -45,12 +46,9 @@ elseif locale == "frFR" then
 	L["Disarms"] = "Désarmements"
 	L["Fears"] = "Peurs"
 	L["Horrors"] = "Horreurs"
-	L["Knockbacks"] = "Projections"
 	L["Mesmerizes"] = "Désorientations"
-	L["Mesmerizes (short)"] = "Désorientations (courtes)"
 	L["Mind Control"] = "Contrôle mental"
 	L["Roots"] = "Immobilisations"
-	L["Roots (short)"] = "Immobilisations (courtes)"
 	L["Silences"] = "Silences"
 	L["Stuns"] = "Etourdissements"
 	L["Stuns (short)"] = "Etourdissements (courts)"
@@ -61,27 +59,28 @@ elseif locale == "ruRU" then
 	L["Cyclone"] = "Смерч"
 	L["Disarms"] = "Разоружение"
 	L["Mesmerizes"] = "Дезориентация"
-	L["Mesmerizes (short)"] = "Краткая дезориентация"
 	L["Fears"] = "Страх"
 	L["Horrors"] = "Ужас"
 	L["Mind Control"] = "Контроль над разумом"
 	L["Stuns (short)"] = "Краткое оглушение"
 	L["Silences"] = "Немота"
 	L["Taunts"] = "Провокация"
-	L["Roots (short)"] = "Краткое обездвиживание"
-	L["Knockbacks"] = "Отбрасывание"
-	L["Incapacitates"] = "Паралич"
+	L["Random roots"] = "Случайное обездвиживание"
+	L["Banish"] = "Изгнание"
+	L["Charge"] = "Рывок"
+	L["Cheap Shot"] = "Подлый трюк"
+	L["Dragon's Breath"] = "Дыхание дракона"
+	L["Entrapment"] = "Удержание"
+	L["Hibernate"] = "Спячка"
+	L["Scatter Shot"] = "Дезориентирующий выстрел"
 elseif locale == "zhTW" then
 	L["Cyclone"] = "颶風術"
 	L["Disarms"] = "繳械"
 	L["Fears"] = "恐懼"
 	L["Horrors"] = "恐慌"
-	L["Knockbacks"] = "擊退"
 	L["Mesmerizes"] = "迷惑"
-	L["Mesmerizes (short)"] = "迷惑(短)"
 	L["Mind Control"] = "心靈控制"
 	L["Roots"] = "定身"
-	L["Roots (short)"] = "定身(短)"
 	L["Silences"] = "沉默"
 	L["Stuns"] = "昏迷"
 	L["Stuns (short)"] = "昏迷(短)"
@@ -94,8 +93,6 @@ Data.resetTimes = {
 	-- The official delay is 15 seconds, but the server only checks this every 5 seconds, so it
 	-- actually ranges from 15 to 20 seconds, 18 is a good average.
 	default   = 18,
-	-- Knockbacks are a special case
-	knockback = 10,
 }
 Data.RESET_TIME = Data.resetTimes.default
 
@@ -103,10 +100,6 @@ Data.RESET_TIME = Data.resetTimes.default
 Data.diminishedDurations = {
 	-- Decreases by 50%, immune at the 4th application
 	default   = { 0.50, 0.25 },
-	-- Decreases by 35%, immune at the 5th application
-	taunt     = { 0.65, 0.42, 0.27 },
-	-- Immediately immune
-	knockback = {},
 }
 
 -- Spells and providers by categories
@@ -121,8 +114,7 @@ Data.diminishedDurations = {
 	}
 --]]
 local spellsAndProvidersByCategory = {
--- Mists of Pandaria categories
--- See http://us.battle.net/wow/en/forum/topic/10195910192
+-- Sirus (WotLK) categories
 
 	--[[ TAUNT ]]--
 	taunt = {
@@ -159,9 +151,6 @@ local spellsAndProvidersByCategory = {
 	disorient = {
 		-- WotLK spells without a MoP counterpart
 		[14308] = true, [14309] = true, [49203] = true, [60210] = true,
-		-- Druid
-		[  2637] = true, -- Hibernate
-		[18657] = true, [18658] = true,
 		-- Hunter
 		[  3355] = {1499, 60192}, -- Freezing Trap
 		[ 19386] = true, -- Wyvern Sting
@@ -190,28 +179,8 @@ local spellsAndProvidersByCategory = {
 		-- Shaman
 		[ 76780] = true, -- Bind Elemental
 		[ 51514] = true, -- Hex
-		-- Warlock
-		[   710] = true, -- Banish -- Glyph of Crimson Banish ?
-		[18647] = true,
 		-- Pandaren
 		[107079] = true, -- Quaking Palm
-	},
-
-	--[[ SHORT MESMERIZES ]]--
-	-- Note: this category does not share diminishing returns with the above Mesmerize category.
-	-- Called "Mesmerize". http://us.battle.net/wow/en/forum/topic/10195910192#4
-	shortdisorient = {
-		-- Druid
-		[    99] = true, -- Disorienting Roar (talent)
-		-- Hunter
-		[ 19503] = true, -- Scatter Shot
-		-- Mage
-		[ 31661] = true, -- Dragon's Breath
-		[33041] = true, [33042] = true, [33043] = true, [42949] = true, [42950] = true,
-		-- Monk
-		[123393] = true, -- Breath of Fire (Glyphed)
-		-- Priest
-		[ 88625] = true, -- Holy Word: Chastise
 	},
 
 	--[[ SILENCES ]]--
@@ -331,8 +300,6 @@ local spellsAndProvidersByCategory = {
 		[49802] = true,
 		[  5211] = true, -- Mighty Bash
 		[6798] = true, [8983] = true,
-		[  9005] = true, -- Pounce
-		[9823] = true, [9827] = true, [27006] = true, [49803] = true,
 		[102546] = true, -- Pounce (Incarnation)
 		[113801] = true, -- Bash (treants in feral spec) (Bugged by blizzard - it instantly applies all 3 levels of DR right now, making any target instantly immune to ctrlstuns)
 		-- Hunter
@@ -362,7 +329,6 @@ local spellsAndProvidersByCategory = {
 		[119072] = true, -- Holy Wrath
 		[105593] = true, -- Fist of Justice
 		-- Rogue
-		[  1833] = true, -- Cheap Shot
 		[   408] = true, -- Kidney Shot
 		[8643] = true,
 		-- Shaman
@@ -421,22 +387,6 @@ local spellsAndProvidersByCategory = {
 		[107566] = true, -- Staggering Shout (talent)
 	},
 
-	--[[ SHORT ROOTS ]]--
-	-- Note: this category does not share diminishing returns with the above Roots category.
-	-- cf. http://us.battle.net/wow/en/forum/topic/10195910192#2
-	shortroot = {
-		-- WotLK spells without a MoP counterpart
-		[12494] = true, [19185] = true, [23694] = true, [55080] = true, [64804] = true,
-		-- Hunter
-		[135373] = true, -- Entrapment (passive)
-		-- Mage
-		[111340] = true, -- Ice Ward
-		-- Monk
-		[123407] = 115073, -- Spinning Fire Blossom
-		-- Shaman
-		[ 64695] = true, -- Earthgrab Totem
-	},
-
 	--[[ HORROR ]]--
 	-- cf. http://us.battle.net/wow/en/forum/topic/10195910192#5
 	horror = {
@@ -463,6 +413,28 @@ local spellsAndProvidersByCategory = {
 	},
 
 	--[[ WotLK CATEGORIES ]]--
+	banish = {
+		[710] = true, [18647] = true,
+	},
+	cheapshot = {
+		[1833] = true, -- Cheap Shot
+		[9005] = true, [9823] = true, [9827] = true, [27006] = true, [49803] = true, -- Pounce
+	},
+	dragonbreath = {
+		[31661] = true, [33041] = true, [33042] = true, [33043] = true, [42949] = true, [42950] = true,
+	},
+	entrapment = {
+		[19185] = true, [64804] = true,
+	},
+	rndroot = {
+		[12494] = true, [23694] = true, [55080] = true,
+	},
+	scatters = {
+		[19503] = true,
+	},
+	sleep = {
+		[2637] = true, [18657] = true, [18658] = true,
+	},
 	rndstun = {
 		[12355] = true, [12798] = true, [20170] = true, [39796] = true,
 	},
@@ -470,40 +442,28 @@ local spellsAndProvidersByCategory = {
 		[7922] = true,
 	},
 
-	--[[ KNOCKBACK ]]--
-	-- cf. http://us.battle.net/wow/en/forum/topic/10195910192#8
-	knockback = {
-		-- Death Knight
-		[108199] = true, -- Gorefiend's Grasp
-		-- Druid
-		[102793] = true, -- Ursol's Vortex
-		[132469] = true, -- Typhoon
-		-- Hunter
-		[119403] = true, -- Glyph of Explosive Trap
-		-- Shaman
-		[ 51490] = true, -- Thunderstorm
-		-- Warlock
-		[  6360] = true, -- Whiplash
-		[115770] = true, -- Fellash
-	},
 }
 
 local categoryNames = {
-	ctrlroot       = L["Roots"],
-	shortroot      = L["Roots (short)"],
-	ctrlstun       = L["Stuns"],
-	cyclone        = L["Cyclone"],
-	disarm         = L["Disarms"],
-	disorient      = L["Mesmerizes"],
-	shortdisorient = L["Mesmerizes (short)"],
-	fear           = L["Fears"],
-	horror         = L["Horrors"],
-	mc             = L["Mind Control"],
-	rndstun        = L["Stuns (short)"],
-	silence        = L["Silences"],
-	taunt          = L["Taunts"],
-	incapacitate   = L["Incapacitates"],
-	knockback      = L["Knockbacks"]
+	ctrlroot     = L["Roots"],
+	rndroot      = L["Random roots"],
+	entrapment   = L["Entrapment"],
+	ctrlstun     = L["Stuns"],
+	rndstun      = L["Stuns (short)"],
+	cheapshot    = L["Cheap Shot"],
+	charge       = L["Charge"],
+	cyclone      = L["Cyclone"],
+	banish       = L["Banish"],
+	disarm       = L["Disarms"],
+	disorient    = L["Mesmerizes"],
+	dragonbreath = L["Dragon's Breath"],
+	scatters     = L["Scatter Shot"],
+	sleep        = L["Hibernate"],
+	fear         = L["Fears"],
+	horror       = L["Horrors"],
+	mc           = L["Mind Control"],
+	silence      = L["Silences"],
+	taunt        = L["Taunts"],
 }
 
 local pveDR = {
