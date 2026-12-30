@@ -1,5 +1,5 @@
 local trade, version = LibStub("LibTradeLinks-1.0")
-if version ~= 19903 then return end
+if version ~= 19904 then return end
 
 local build = tonumber((select(2, GetBuildInfo())))
 trade:RegisterBuild(build)

@@ -17,7 +17,7 @@
 -- @name AceTimer-3.0
 -- @release $Id$
 
-local MAJOR, MINOR = "AceTimer-3.0", 1021 -- Bump minor on changes
+local MAJOR, MINOR = "AceTimer-3.0", 11006 -- Bump minor on changes
 local AceTimer, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not AceTimer then return end -- No upgrade needed
@@ -172,7 +172,7 @@ end
 function AceTimer:CancelTimer(id)
 	local timer = activeTimers[id]
 
-	if not timer then
+	if not timer or timer.object ~= self then
 		return false
 	else
 		timer.cancelled = true
@@ -200,7 +200,7 @@ end
 -- @return The time left on the timer.
 function AceTimer:TimeLeft(id)
 	local timer = activeTimers[id]
-	if not timer then
+	if not timer or timer.object ~= self then
 		return 0  -- Match retail behavior: return 0 for invalid/expired timers
 	else
 		return timer.ends - GetTime()
@@ -212,7 +212,7 @@ end
 -- Upgrading
 
 -- Upgrade from old hash-bucket based timers to OnUpdate timers.
-if oldminor and oldminor < 10 then
+if oldminor and type(AceTimer.selfs) == "table" then
 	-- disable old timer logic
 	AceTimer.frame:SetScript("OnUpdate", nil)
 	AceTimer.frame:SetScript("OnEvent", nil)
@@ -220,13 +220,11 @@ if oldminor and oldminor < 10 then
 	-- convert timers
 	for object,timers in next, AceTimer.selfs do
 		for handle,timer in next, timers do
-			if type(timer) == "table" and timer.callback then
-				local newTimer
-				if timer.delay then
-					newTimer = AceTimer.ScheduleRepeatingTimer(timer.object, timer.callback, timer.delay, timer.arg)
-				else
-					newTimer = AceTimer.ScheduleTimer(timer.object, timer.callback, timer.when - GetTime(), timer.arg)
-				end
+			if type(timer) == "table" and timer.callback and not timer.cancelled then
+				-- The next hash tick may be much closer than a full repeat interval.
+				local delay = timer.delay or (timer.when - GetTime())
+				local newTimer = new(timer.object or object, not not timer.delay, timer.callback, delay, timer.arg)
+				newTimer.ends = timer.when
 				-- Use the old handle for old timers
 				activeTimers[newTimer] = nil
 				activeTimers[handle] = newTimer
@@ -251,6 +249,7 @@ elseif oldminor and oldminor < 17 then
 		timer:GetParent():Stop()
 		if timer.looping then
 			newTimer = AceTimer.ScheduleRepeatingTimer(timer.object, timer.func, duration, unpack(timer.args, 1, timer.argsCount))
+			newTimer.ends = GetTime() + duration - elapsed
 		else
 			newTimer = AceTimer.ScheduleTimer(timer.object, timer.func, duration - elapsed, unpack(timer.args, 1, timer.argsCount))
 		end

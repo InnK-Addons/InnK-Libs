@@ -1,4 +1,4 @@
-local MAJOR, MINOR = "LibTradeLinks-1.0", 19903
+local MAJOR, MINOR = "LibTradeLinks-1.0", 19904
 local LibTradeLinks = LibStub:NewLibrary(MAJOR, MINOR)
 if not LibTradeLinks then return end
 

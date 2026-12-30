@@ -12,7 +12,7 @@
 --]]
 
 local LIBRARY_VERSION_MAJOR = "LibRevision"
-local LIBRARY_VERSION_MINOR = 10001
+local LIBRARY_VERSION_MINOR = 10002
 
 local lib = LibStub:NewLibrary(LIBRARY_VERSION_MAJOR, LIBRARY_VERSION_MINOR)
 if not lib then return end

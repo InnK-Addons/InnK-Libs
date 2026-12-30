@@ -1,4 +1,3 @@
--- Sirus variant of LibDeflate 1.0.2 with a channel codec that escapes NUL and the pipe character.
 --[[--
 LibDeflate 1.0.2-release <br>
 Pure Lua compressor and decompressor with high compression ratio using
@@ -103,7 +102,7 @@ do
 	-- 1 : v1.0.0
 	-- 2 : v1.0.1
 	-- 3 : v1.0.2
-	local _MINOR = 10003
+	local _MINOR = 10004
 
 	local _COPYRIGHT =
 	"LibDeflate ".._VERSION

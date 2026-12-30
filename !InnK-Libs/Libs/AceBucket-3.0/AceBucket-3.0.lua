@@ -36,7 +36,7 @@
 -- @name AceBucket-3.0.lua
 -- @release $Id: AceBucket-3.0.lua 895 2009-12-06 16:28:55Z nevcairiel $
 
-local MAJOR, MINOR = "AceBucket-3.0", 4
+local MAJOR, MINOR = "AceBucket-3.0", 10004
 local AceBucket, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not AceBucket then return end -- No Upgrade needed

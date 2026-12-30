@@ -16,15 +16,17 @@
 | Клиент | Пример тега | Архив в разделе Assets |
 | --- | --- | --- |
 | [Sirus 3.3.5a](https://github.com/InnK-Addons/InnK-Libs/tree/main) | `v1.4.1` | `InnK-Libs-latest.zip` |
-| [Sirus Reborn](https://github.com/InnK-Addons/InnK-Libs/tree/reborn) | `reborn-v0.2.0` | `InnK-Libs-reborn-latest.zip` |
+| [Sirus Reborn](https://github.com/InnK-Addons/InnK-Libs/tree/reborn) | `reborn-v0.3.0` | `InnK-Libs-reborn-latest.zip` |
 
 Закройте игру. Извлеките папку `!InnK-Libs` в `Interface\AddOns` выбранного клиента. Сохраните восклицательный знак в имени папки, чтобы библиотеки загрузились первыми. Если установлены оба клиента, каждому нужна своя папка `!InnK-Libs`.
+
+В Reborn с версии `0.3.0` фреймворк и его настройки входят в `!InnK-Libs`. Команда `/innkfw` открывает список аддонов, управление модулями и диагностику.
+
 
 ### Возможности
 
 - Одна копия библиотек на все аддоны вместо отдельной копии в каждом.
-- Загружается первой и отдаёт свои версии библиотек остальным аддонам. Исправление библиотеки приходит одним обновлением сразу во все аддоны.
-- У всех игроков работает один и тот же код библиотек, какой бы набор аддонов ни стоял.
+- Исправления общих библиотек приходят одним обновлением. Если другой аддон загрузил более новую совместимую версию, клиент продолжит использовать её.
 - Аддонам без встроенных копий общих библиотек нужен включённый `!InnK-Libs`. Остальные могут работать и без пакета.
 
 ### Чат
@@ -33,6 +35,7 @@
 
 ### Состав
 
+- InnK-FW и окно управления модулями
 - LibStub, CallbackHandler-1.0
 - Ace3: AceAddon, AceEvent, AceTimer, AceBucket, AceHook, AceDB, AceDBOptions, AceConsole, AceComm с ChatThrottleLib, AceSerializer, AceLocale
 - Окна настроек: AceGUI-3.0 со стандартными виджетами, AceGUISharedMediaWidgets-1.0, AceConfig-3.0, AceConfigCmd-3.0, AceConfigRegistry-3.0, AceConfigDialog-3.0

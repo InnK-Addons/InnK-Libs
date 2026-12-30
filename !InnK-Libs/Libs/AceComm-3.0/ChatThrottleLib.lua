@@ -21,7 +21,7 @@
 -- LICENSE: ChatThrottleLib is released into the Public Domain
 --
 
-local CTL_VERSION = 32
+local CTL_VERSION = 11025
 
 local _G = _G
 
@@ -59,7 +59,7 @@ local GetFramerate = GetFramerate
 local unpack,type,pairs,wipe = unpack,type,pairs,table.wipe
 local strlower = string.lower
 local select = select
-local UnitInRaid,GetNumSubgroupMembers = UnitInRaid,GetNumSubgroupMembers
+local IsInRaid, IsInGroup, GetNumSubgroupMembers = IsInRaid, IsInGroup, GetNumSubgroupMembers
 
 
 -----------------------------------------------------------------------
@@ -345,7 +345,9 @@ end
 
 local function GetGroupSendResult(chattype)
 	local lowerDest = strlower(chattype or "")
-	if lowerDest == "raid" and not UnitInRaid("player") then
+	if (lowerDest == "raid" or lowerDest == "raid_warning") and not IsInRaid() then
+		return SendAddonMessageResult.NotInGroup
+	elseif lowerDest == "instance_chat" and not IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then
 		return SendAddonMessageResult.NotInGroup
 	elseif lowerDest == "party" and GetNumSubgroupMembers() == 0 then
 		return SendAddonMessageResult.NotInGroup
@@ -357,7 +359,7 @@ function ChatThrottleLib:Despool(Prio)
 	while ring.pos and Prio.avail > ring.pos[1].nSize do
 		local pipe = ring.pos
 		local msg = pipe[1]
-		local dest = msg.f == _G.SendChatMessage and msg[2] or msg[3]
+		local dest = msg.chattype or (msg.f == _G.SendChatMessage and msg[2] or msg[3])
 		local sendResult = GetGroupSendResult(dest) or PerformSend(msg.f, unpack(msg, 1, msg.n))
 
 		if IsThrottledSendResult(sendResult) then
@@ -535,6 +537,7 @@ function ChatThrottleLib:SendChatMessage(prio, prefix,   text, chattype, languag
 	msg.f = _G.SendChatMessage
 	msg[1] = text
 	msg[2] = chattype or "SAY"
+	msg.chattype = msg[2]
 	msg[3] = language
 	msg[4] = destination
 	msg.n = 4
@@ -575,6 +578,7 @@ local function SendAddonMessageInternal(self, sendFunction, prio, prefix, text, 
 	msg[1] = prefix
 	msg[2] = text
 	msg[3] = chattype
+	msg.chattype = chattype
 	msg[4] = target
 	msg.n = (target~=nil) and 4 or 3;
 	msg.nSize = nSize

@@ -12,7 +12,7 @@ Author: Tekkub, Ackis
 
 ]]--
 
-local lib, oldminor = LibStub:NewLibrary("LibAboutPanel", 10003)
+local lib, oldminor = LibStub:NewLibrary("LibAboutPanel", 10004)
 if not lib then return end
 
 local GAME_LOCALE = GetLocale()
@@ -123,6 +123,7 @@ local function ShowTooltip(self)
 end
 
 function lib.OnShow(frame)
+	if frame.aboutPanelBuilt then return end
 
 	local notefield = "Notes"
 
@@ -198,5 +199,5 @@ function lib.OnShow(frame)
 			anchor = title
 		end
 	end
-
+	frame.aboutPanelBuilt = true
 end

@@ -1,0 +1,27 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file="UI.lua"/>
+	<Script file="Style\Props.lua"/>
+	<Script file="Style\Sheet.lua"/>
+	<Script file="Paint\Box.lua"/>
+	<Script file="Layout\Layout.lua"/>
+	<Script file="Anim.lua"/>
+	<Script file="Element.lua"/>
+	<Script file="Build.lua"/>
+	<Script file="Elements\Block.lua"/>
+	<Script file="Elements\Text.lua"/>
+	<Script file="Elements\Controls.lua"/>
+	<Script file="Popup.lua"/>
+	<Script file="Elements\Choice.lua"/>
+	<Script file="Elements\Input.lua"/>
+	<Script file="Elements\Bars.lua"/>
+	<Script file="Elements\Scroll.lua"/>
+	<Script file="Elements\Glow.lua"/>
+	<Script file="Elements\Secure.lua"/>
+	<Script file="Window.lua"/>
+	<Script file="Dialog.lua"/>
+	<Script file="Minimap.lua"/>
+	<Script file="Palette.lua"/>
+	<Script file="Movers.lua"/>
+	<Script file="Settings.lua"/>
+	<Script file="Presets\Presets.lua"/>
+</Ui>

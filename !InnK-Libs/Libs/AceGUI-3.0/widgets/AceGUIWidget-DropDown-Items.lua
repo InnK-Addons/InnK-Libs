@@ -30,7 +30,7 @@ local ItemBase = {
 	-- NOTE: The ItemBase version is added to each item's version number
 	--       to ensure proper updates on ItemBase changes.
 	--       Use at least 1000er steps.
-	version = 3000,
+	version = 12001,
 	counter = 0,
 }
 
@@ -139,7 +139,8 @@ end
 function ItemBase.Create(type)
 	-- NOTE: Most of the following code is copied from AceGUI-3.0/Dropdown widget
 	local count = AceGUI:GetNextWidgetNum(type)
-	local frame = CreateFrame("Button", "AceGUI30DropDownItem"..count)
+	local itemType = type:gsub("^Dropdown%-Item%-", "")
+	local frame = CreateFrame("Button", "AceGUI30DropDownItem"..itemType..count)
 	local self = {}
 	self.frame = frame
 	frame.obj = self
@@ -235,7 +236,7 @@ end
 -- Special: Different text color and no highlight
 do
 	local widgetType = "Dropdown-Item-Header"
-	local widgetVersion = 2
+	local widgetVersion = 1
 
 	local function OnEnter(this)
 		local self = this.obj
@@ -284,7 +285,7 @@ end
 -- A simple button
 do
 	local widgetType = "Dropdown-Item-Execute"
-	local widgetVersion = 2
+	local widgetVersion = 1
 
 	local function Frame_OnClick(this, button)
 		local self = this.obj
@@ -312,7 +313,7 @@ end
 -- Does not close the pullout on click.
 do
 	local widgetType = "Dropdown-Item-Toggle"
-	local widgetVersion = 5
+	local widgetVersion = 3
 
 	local function UpdateToggle(self)
 		if self.value then
@@ -372,7 +373,7 @@ end
 -- Does not close the pullout on click
 do
 	local widgetType = "Dropdown-Item-Menu"
-	local widgetVersion = 3
+	local widgetVersion = 2
 
 	local function OnEnter(this)
 		local self = this.obj
@@ -429,7 +430,7 @@ end
 -- A single line to separate items
 do
 	local widgetType = "Dropdown-Item-Separator"
-	local widgetVersion = 3
+	local widgetVersion = 1
 
 	-- exported, override
 	local function SetDisabled(self, disabled)

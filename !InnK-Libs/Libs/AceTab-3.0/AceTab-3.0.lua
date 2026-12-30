@@ -4,7 +4,7 @@
 -- @name AceTab-3.0
 -- @release $Id: AceTab-3.0.lua 1202 2019-05-15 23:11:22Z nevcairiel $
 
-local ACETAB_MAJOR, ACETAB_MINOR = 'AceTab-3.0', 10
+local ACETAB_MAJOR, ACETAB_MINOR = 'AceTab-3.0', 10009
 local AceTab, oldminor = LibStub:NewLibrary(ACETAB_MAJOR, ACETAB_MINOR)
 
 if not AceTab then return end -- No upgrade needed
@@ -32,19 +32,27 @@ local function getTextBeforeCursor(this, start)
 	return strsub(this:GetText(), start or 1, this:GetCursorPosition())
 end
 
--- Hook OnTabPressed and OnTextChanged for the frame, give it an empty matches table, and set its curMatch to 0, if we haven't done so already.
-local function hookFrame(f)
+-- ChatEdit_OnTabPressed delegates to one global callback for all chat windows.
+local chatFrames = {}
+local lastBox, lastChannel, lastTarget
+
+local function hookFrame(f, chat)
 	if f.hookedByAceTab3 then return end
 	f.hookedByAceTab3 = true
-	if f == ChatEdit_GetActiveWindow() then
-		local origCTP = ChatEdit_CustomTabPressed
-		function ChatEdit_CustomTabPressed(...)
-			if AceTab:OnTabPressed(f) then
-				return origCTP(...)
-			else
-				return true
+	if chat or f == ChatEdit_GetActiveWindow() or (f.chatFrame and f.chatFrame.editBox == f) then
+		if not next(chatFrames) then
+			local origCTP = ChatEdit_CustomTabPressed
+			function ChatEdit_CustomTabPressed(box, ...)
+				local handled = origCTP(box, ...)
+				if handled or not chatFrames[box] or not next(registry) or box ~= ChatEdit_GetActiveWindow() then
+					return handled
+				end
+				if not AceTab:OnTabPressed(box) then return true end
+				return handled
 			end
 		end
+		chatFrames[f] = true
+		f:HookScript("OnEditFocusLost", function(box) box.at3_last_precursor = nil end)
 	else
 		local origOTP = f:GetScript('OnTabPressed')
 		if type(origOTP) ~= 'function' then
@@ -64,6 +72,19 @@ local firstPMLength
 
 local fallbacks, notfallbacks = {}, {}  -- classifies completions into those which have preconditions and those which do not.  Those without preconditions are only considered if no other completions have matches.
 local pmolengths = {}  -- holds the number of characters to overwrite according to pmoverwrite and the current prematch
+local function classify(descriptor, prematches)
+	if #prematches == 1 and prematches[1] == "" then
+		fallbacks[descriptor] = true
+	else
+		notfallbacks[descriptor] = true
+	end
+end
+
+-- Existing hooks use the upgraded OnTabPressed with its new match indexes.
+for descriptor, entry in pairs(registry) do
+	classify(descriptor, entry.prematches)
+end
+
 -- ------------------------------------------------------------------------------
 -- RegisterTabCompletion( descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite )
 -- See http://www.wowace.com/wiki/AceTab-2.0 for detailed API documentation
@@ -100,27 +121,9 @@ function AceTab:RegisterTabCompletion(descriptor, prematches, wordlist, usagefun
 	if postfunc and type(postfunc) ~= 'function' then error("Usage: RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite): 'postfunc' - function expected.", 3) end
 	if pmoverwrite and type(pmoverwrite) ~= 'boolean' and type(pmoverwrite) ~= 'number' then error("Usage: RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite): 'pmoverwrite' - boolean or number expected.", 3) end
 
-	local pmtable
-
-	if type(prematches) == 'table' then
-		pmtable = prematches
-		notfallbacks[descriptor] = true
-	else
-		pmtable = {}
-		-- Mark this group as a fallback group if no value was passed.
-		if not prematches then
-			pmtable[1] = ""
-			fallbacks[descriptor] = true
-		-- Make prematches into a one-element table if it was passed as a string.
-		elseif type(prematches) == 'string' then
-			pmtable[1] = prematches
-			if prematches == "" then
-				fallbacks[descriptor] = true
-			else
-				notfallbacks[descriptor] = true
-			end
-		end
-	end
+	if registry[descriptor] then return end
+	local pmtable = type(prematches) == "table" and prematches or { prematches or "" }
+	local chat = not listenframes
 
 	-- Make listenframes into a one-element table if it was not passed a table of frames.
 	if not listenframes then  -- default
@@ -132,27 +135,21 @@ function AceTab:RegisterTabCompletion(descriptor, prematches, wordlist, usagefun
 		listenframes = { listenframes }
 	end
 
-	-- Hook each registered listenframe and give it a matches table.
-	for _, f in pairs(listenframes) do
-		if type(f) == 'string' then
-			f = _G[f]
+	local frames = {}
+	for _, item in pairs(listenframes) do
+		local f = type(item) == "string" and _G[item] or item
+		if type(f) ~= "table" or type(f[0]) ~= "userdata" or type(f.IsObjectType) ~= "function" then
+			error(strformat(ACETAB_MAJOR..": Cannot register frame %q; it does not exist", tostring(item)))
+		elseif f:GetObjectType() ~= "EditBox" then
+			error(strformat(ACETAB_MAJOR..": Cannot register frame %q; it is not an EditBox", f:GetName()))
 		end
-		if type(f) ~= 'table' or type(f[0]) ~= 'userdata' or type(f.IsObjectType) ~= 'function' then
-			error(format(ACETAB_MAJOR..": Cannot register frame %q; it does not exist", f:GetName()))
-		end
-		if f then
-			if f:GetObjectType() ~= 'EditBox' then
-				error(format(ACETAB_MAJOR..": Cannot register frame %q; it is not an EditBox", f:GetName()))
-			else
-				hookFrame(f)
-			end
-		end
+		hookFrame(f, chat)
+		f.at3_last_precursor = nil
+		frames[#frames + 1] = f
 	end
 
-	-- Everything checks out; register this completion.
-	if not registry[descriptor] then
-		registry[descriptor] = { prematches = pmtable, wordlist = wordlist, usagefunc = usagefunc, listenframes = listenframes, postfunc = postfunc, pmoverwrite = pmoverwrite }
-	end
+	classify(descriptor, pmtable)
+	registry[descriptor] = { prematches = pmtable, wordlist = wordlist, usagefunc = usagefunc, listenframes = frames, postfunc = postfunc, pmoverwrite = pmoverwrite }
 end
 
 function AceTab:IsTabCompletionRegistered(descriptor)
@@ -160,6 +157,12 @@ function AceTab:IsTabCompletionRegistered(descriptor)
 end
 
 function AceTab:UnregisterTabCompletion(descriptor)
+	local entry = registry[descriptor]
+	if not entry then return end
+	for _, box in pairs(entry.listenframes) do
+		if type(box) == "string" then box = _G[box] end
+		if box then box.at3_last_precursor = nil end
+	end
 	registry[descriptor] = nil
 	pmolengths[descriptor] = nil
 	fallbacks[descriptor] = nil
@@ -182,7 +185,7 @@ local function gcbs(s1, s2)
 	if #s2 < #s1 then
 		s1, s2 = s2, s1
 	end
-	if strfind(strlower(s2), "^"..strlower(s1)) then
+	if strfind(strlower(s2), strlower(s1), 1, true) == 1 then
 		return s1
 	else
 		return gcbs(strsub(s1, 1, -2), s2)
@@ -245,7 +248,7 @@ local matches, usagefunc  -- convenience locals
 -- The entries of the matches tables are of the format raw_match = formatted_match, where raw_match is the plaintext completion and
 -- formatted_match is the match after being formatted/altered/processed by the registered postfunc.
 -- If no postfunc exists, then the formatted and raw matches are the same.
-local pms, pme, pmt, prematchStart, prematchEnd, text_prematch, entry
+local pms, pme, prematchStart, prematchEnd, text_prematch, entry
 local function fillMatches(this, desc, fallback)
 	entry = registry[desc]
 	-- See what frames are registered for this completion group.  If the frame in which we pressed tab is one of them, then we start building matches.
@@ -260,12 +263,13 @@ local function fillMatches(this, desc, fallback)
 				if fallback then prematch = "%s" end
 
 				-- Find the last occurence of the prematch before the cursor.
-				pms, pme, pmt = nil, 1, ''
+				pme = 1
 				text_prematch, prematchEnd, prematchStart = nil, nil, nil
 				while true do
-					pms, pme, pmt = strfind(text_precursor, "("..prematch..")", pme)
+					pms, pme = strfind(text_precursor, prematch, pme)
 					if pms then
-						prematchStart, prematchEnd, text_prematch = pms, pme, pmt
+						prematchStart, prematchEnd = pms, pme
+						if pme < pms or strsub(prematch, 1, 1) == "^" then break end
 						pme = pme + 1
 					else
 						break
@@ -276,6 +280,7 @@ local function fillMatches(this, desc, fallback)
 					prematchStart, prematchEnd, text_prematch = 0, 0, ''
 				end
 				if prematchStart then
+					if prematchStart > 0 then text_prematch = strsub(text_precursor, prematchStart, prematchEnd) end
 					-- text_pmendToCursor should be the sub-word/phrase to be completed.
 					text_pmendToCursor = strsub(text_precursor, prematchEnd + 1)
 
@@ -322,6 +327,13 @@ function AceTab:OnTabPressed(this)
 
 	-- allow Blizzard to handle slash commands, themselves
 	if this == ChatEdit_GetActiveWindow() then
+		local channel = this:GetAttribute("chatType")
+		local target = channel == "CHANNEL" and this:GetAttribute("channelTarget")
+			or (channel == "WHISPER" or channel == "BN_WHISPER") and this:GetAttribute("tellTarget")
+		if this ~= lastBox or channel ~= lastChannel or target ~= lastTarget then
+			lastBox, lastChannel, lastTarget = this, channel, target
+			this.at3_last_precursor = nil
+		end
 		local command = this:GetText()
 		if strfind(command, "^/[%a%d_]+$") then
 			return true

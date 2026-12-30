@@ -26,7 +26,7 @@
 --]]
 
 local LIBRARY_VERSION_MAJOR = "SelectBox"
-local LIBRARY_VERSION_MINOR = 10004
+local LIBRARY_VERSION_MINOR = 10005
 
 local lib = LibStub:NewLibrary(LIBRARY_VERSION_MAJOR, LIBRARY_VERSION_MINOR)
 if not lib then return end
@@ -38,12 +38,14 @@ local NUM_MENU_ITEMS = 15
 local kit = {}
 local buttonKit = {}
 
-local keys = {}
-local values = {}
+local previousOnClick = lib.OnClick
 
 function kit:GetItems()
-	for pos in pairs(keys) do keys[pos] = nil end
-	for pos in pairs(values) do values[pos] = nil end
+	local keys = self.selectBoxKeys or {}
+	local values = self.selectBoxValues or {}
+	self.selectBoxKeys, self.selectBoxValues = keys, values
+	wipe(keys)
+	wipe(values)
 
 	local curpos
 	local current = self.value
@@ -131,7 +133,7 @@ end
 
 function kit:UpdateValue()
 	local pos = self:GetItems()
-	self:SetText(values[pos])
+	self:SetText(self.selectBoxValues[pos])
 end
 
 function kit:OnClose()
@@ -144,8 +146,8 @@ end
 function buttonKit:Open()
 	local box = self
 	if not box.items then box = self:GetParent() end
-	if not box.items then box = this:GetParent() end
-	if not box.items then error("Unable to open menu") end
+	if box and not box.items then box = box:GetParent() end
+	if not box or not box.items then error("Unable to open menu") end
 
 	PlaySound("igMainMenuOptionCheckBoxOn")
 	lib.menu:ClearAllPoints()
@@ -181,6 +183,14 @@ function lib:Create(name, parent, width, callback, list, current)
 end
 
 function lib:DoUpdate()
+	local box = lib.menu.currentBox
+	if not box then return end
+	-- Existing boxes from older versions populated private, shared arrays.
+	if not box.selectBoxKeys then
+		box.GetItems, box.UpdateValue = kit.GetItems, kit.UpdateValue
+		lib.menu.position = box:GetItems()
+	end
+	local keys, values = box.selectBoxKeys, box.selectBoxValues
 	local key, value, pos, j
 
 	local ts, cp
@@ -281,9 +291,11 @@ end
 function lib:OnClick()
 	local pos = self.index
 	if (type(pos) == 'string') then return end
-	lib.menu.currentBox.value = keys[pos]			-- the value for setter callback
-	lib.menu.currentBox:SetText(values[pos])		-- the string shown in the UI
-	lib.menu.currentBox:onsel(pos, keys[pos], values[pos])
+	local box = lib.menu.currentBox
+	local key, value = box.selectBoxKeys[pos], box.selectBoxValues[pos]
+	box.value = key
+	box:SetText(value)
+	box:onsel(pos, key, value)
 	lib:DoHide()
 end
 
@@ -332,4 +344,11 @@ if not lib.menu then
 	end
 
 	cmenu = lib.menu
+else
+	for _, button in ipairs(lib.menu.buttons) do
+		if button:GetScript("OnClick") == previousOnClick then
+			button:SetScript("OnClick", lib.OnClick)
+		end
+	end
+	if lib.menu:IsShown() then lib:DoUpdate() end
 end

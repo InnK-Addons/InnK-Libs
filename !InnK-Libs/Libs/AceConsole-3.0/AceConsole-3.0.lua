@@ -10,7 +10,7 @@
 -- @class file
 -- @name AceConsole-3.0
 -- @release $Id: AceConsole-3.0.lua 878 2009-11-02 18:51:58Z nevcairiel $
-local MAJOR,MINOR = "AceConsole-3.0", 7
+local MAJOR,MINOR = "AceConsole-3.0", 11008
 
 local AceConsole, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 

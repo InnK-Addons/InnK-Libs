@@ -10,7 +10,7 @@
 -- @class file
 -- @name AceEvent-3.0
 -- @release $Id: AceEvent-3.0.lua 975 2010-10-23 11:26:18Z nevcairiel $
-local MAJOR, MINOR = "AceEvent-3.0", 4
+local MAJOR, MINOR = "AceEvent-3.0", 11005
 local AceEvent = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not AceEvent then return end
@@ -27,6 +27,13 @@ AceEvent.embeds = AceEvent.embeds or {} -- what objects embed this lib
 if not AceEvent.events then
 	AceEvent.events = CallbackHandler:New(AceEvent,
 		"RegisterEvent", "UnregisterEvent", "UnregisterAllEvents")
+else
+	-- Older versions kept these listeners but only tried the native RegisterEvent.
+	for eventname, listeners in pairs(AceEvent.events.events) do
+		if next(listeners) and not C_EventUtils.IsEventValid(eventname) then
+			AceEvent.frame:RegisterCustomEvent(eventname)
+		end
+	end
 end
 
 -- Sirus events are unknown to the engine, RegisterEvent silently ignores them.

@@ -11,7 +11,7 @@ Description: Allows for easy creation of graphs
 --Thanks to Nelson Minar for catching several errors where width was being used instead of height (damn copy and paste >_>)
 
 local major = "LibGraph-2.0"
-local minor = 100055
+local minor = 100056
 
 
 --Search for just Addon\\ at the front since the interface part often gets trimmed
@@ -1665,72 +1665,50 @@ function GraphFunctions:OnUpdateGraphRealtime()
 	end
 end
 
+local function scanBounds(data, minX, maxX, minY, maxY)
+	for _, series in pairs(data) do
+		for _, point in pairs(series.Points) do
+			minX = math_min(point[1], minX)
+			maxX = math_max(point[1], maxX)
+			minY = math_min(point[2], minY)
+			maxY = math_max(point[2], maxY)
+		end
+	end
+	return minX, maxX, minY, maxY
+end
+
+local function autoRange(low, high, lockedLow, lockedHigh, lowBorder, highBorder)
+	local padding = 0.1 * (high - low)
+	low = lockedLow or low + (lowBorder or -padding)
+	high = lockedHigh or high + (highBorder or padding)
+	-- A single point or a flat series still needs a nonzero drawing range.
+	if low == high then
+		if not lockedLow then low = low - 1 end
+		if not lockedHigh then high = high + 1 end
+	end
+	return low, high
+end
+
+local function autoScaleGraph(graph)
+	if not graph.AutoScale or not graph.Data then return end
+	local minX, maxX, minY, maxY = scanBounds(graph.Data, math_huge, -math_huge, math_huge, -math_huge)
+	if graph.FilledData then
+		minX, maxX, minY, maxY = scanBounds(graph.FilledData, minX, maxX, minY, maxY)
+	end
+	-- Keep the configured axes while the graph is empty.
+	if minX == math_huge then return end
+	graph.XMin, graph.XMax = autoRange(minX, maxX, graph.LockOnXMin and graph.XMin,
+		graph.LockOnXMax and graph.XMax, graph.CustomLeftBorder, graph.CustomRightBorder)
+	graph.YMin, graph.YMax = autoRange(minY, maxY, graph.LockOnYMin and graph.YMin,
+		graph.LockOnYMax and graph.YMax, graph.CustomBottomBorder, graph.CustomTopBorder)
+end
+
 --Line Graph
 function GraphFunctions:RefreshLineGraph()
 	self:HideLines(self)
 	self:HideBars(self)
 
-	if self.AutoScale and self.Data then
-		local MinX, MaxX, MinY, MaxY = math_huge, -math_huge, math_huge, -math_huge
-		--Go through line data first
-		for k1, series in pairs(self.Data) do
-			for k2, point in pairs(series.Points) do
-				MinX = math_min(point[1], MinX)
-				MaxX = math_max(point[1], MaxX)
-				MinY = math_min(point[2], MinY)
-				MaxY = math_max(point[2], MaxY)
-			end
-		end
-
-		--Now through the Filled Lines
-		for k1, series in pairs(self.FilledData) do
-			for k2, point in pairs(series.Points) do
-				MinX = math_min(point[1], MinX)
-				MaxX = math_max(point[1], MaxX)
-				MinY = math_min(point[2], MinY)
-				MaxY = math_max(point[2], MaxY)
-			end
-		end
-
-		local XBorder, YBorder
-
-		XBorder = 0.1 * (MaxX - MinX)
-		YBorder = 0.1 * (MaxY - MinY)
-
-		if not self.LockOnXMin then
-			if (self.CustomLeftBorder) then
-				self.XMin = MinX + self.CustomLeftBorder --> custom size of left border
-			else
-				self.XMin = MinX - XBorder
-			end
-		end
-
-		if not self.LockOnXMax then
-			if (self.CustomRightBorder) then
-				self.XMax = MaxX + self.CustomRightBorder --> custom size of right border
-			else
-				self.XMax = MaxX + XBorder
-			end
-		end
-
-		if not self.LockOnYMin then
-			if (self.CustomBottomBorder) then
-				self.YMin = MinY + self.CustomBottomBorder --> custom size of bottom border
-			else
-				self.YMin = MinY - YBorder
-			end
-		end
-
-		if not self.LockOnYMax then
-			if (self.CustomTopBorder) then
-				self.YMax = MaxY + self.CustomTopBorder --> custom size of top border
-			else
-				self.YMax = MaxY + YBorder
-			end
-		end
-
-	end
-
+	autoScaleGraph(self)
 	self:CreateGridlines()
 
 	local Width = self:GetWidth()
@@ -1787,36 +1765,7 @@ end
 function GraphFunctions:RefreshScatterPlot()
 	self:HideLines(self)
 
-	if self.AutoScale and self.Data then
-		local MinX, MaxX, MinY, MaxY = math_huge, -math_huge, math_huge, -math_huge
-		for k1, series in pairs(self.Data) do
-			for k2, point in pairs(series.Points) do
-				MinX = math_min(point[1], MinX)
-				MaxX = math_max(point[1], MaxX)
-				MinY = math_min(point[2], MinY)
-				MaxY = math_max(point[2], MaxY)
-			end
-		end
-
-		local XBorder, YBorder
-
-		XBorder = 0.1 * (MaxX - MinX)
-		YBorder = 0.1 * (MaxY - MinY)
-
-		if not self.LockOnXMin then
-			self.XMin = MinX - XBorder
-		end
-		if not self.LockOnXMax then
-			self.XMax = MaxX + XBorder
-		end
-		if not self.LockOnYMin then
-			self.YMin = MinY - YBorder
-		end
-		if not self.LockOnYMax then
-			self.YMax = MaxY + YBorder
-		end
-	end
-
+	autoScaleGraph(self)
 	self:CreateGridlines()
 
 	local Width = self:GetWidth()
@@ -1842,7 +1791,7 @@ function GraphFunctions:RefreshScatterPlot()
 			g:Show()
 		end
 
-		if self.LinearFit then
+		if self.LinearFit and MinX < MaxX then
 			local alpha, beta = self:LinearRegression(series.Points)
 			local sx, sy, ex, ey
 

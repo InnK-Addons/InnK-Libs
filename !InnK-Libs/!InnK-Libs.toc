@@ -3,7 +3,10 @@
 ## Notes: Shared libraries for Sirus addons
 ## Notes-ruRU: Общие библиотеки для аддонов Sirus Reborn
 ## Author: InnK-Addons
-## Version: 0.2.0
+## Version: 0.3.0
+## X-InnK-FW-Version: 0.1.0
+## OptionalDeps: InnK-FW
+## SavedVariables: InnKLibsFWDB
 ## X-Category: Library
 ## SavedVariablesPerCharacter: InnKLibsWelcomeAt
 
@@ -11,6 +14,7 @@ Core.xml
 Libs.xml
 GUI.xml
 Extra.xml
+FW\Load.xml
 
 InnK\ChatIcons.lua
 InnK\Chat.lua

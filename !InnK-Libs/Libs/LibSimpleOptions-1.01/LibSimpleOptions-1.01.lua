@@ -1,6 +1,6 @@
 --[[
-Name: LibSimpleOptions-1.01
-Revision: $Rev: 46 $
+Name: LibSimpleOptions-1.0
+Revision: $Rev: 43 $
 Author(s): ckknight (ckknight@gmail.com)
 Website: http://ckknight.wowinterface.com/
 Description: A library to provide a way to easily create controls for Blizzard's options system
@@ -8,7 +8,7 @@ License: MIT
 ]]
 
 local MAJOR_VERSION = "LibSimpleOptions-1.01"
-local MINOR_VERSION = 90046
+local MINOR_VERSION = 100044
 
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub") end
 
@@ -133,6 +133,7 @@ do
 		else
 			panel = CreateFrame("Frame", parentName .. "_Panel_" .. name)
 		end
+		panel:Hide()
 		panels[panel] = true
 
 		panel.name = name
@@ -157,7 +158,7 @@ do
 	--- Make a new options panel and add it to the Blizzard Interface Options
 	-- @param name name of your panel
 	-- @param controlCreationFunc function to call when the panel is first shown
-	-- @usage LibStub("LibSimpleOptions-1.01").AddOptionsPanel("My Options", function(panel) ... end)
+	-- @usage LibStub("LibSimpleOptions-1.0").AddOptionsPanel("My Options", function(panel) ... end)
 	-- @return the created panel
 	function LibSimpleOptions.AddOptionsPanel(name, controlCreationFunc)
 		return makePanel(name, nil, controlCreationFunc)
@@ -167,7 +168,7 @@ do
 	-- @param parentName name of the parent panel
 	-- @param name name of your panel
 	-- @param controlCreationFunc function to call when the panel is first shown
-	-- @usage LibStub("LibSimpleOptions-1.01").AddOptionsPanel("My Options", "My Suboptions", function(panel) ... end)
+	-- @usage LibStub("LibSimpleOptions-1.0").AddOptionsPanel("My Options", "My Suboptions", function(panel) ... end)
 	-- @return the created panel
 	function LibSimpleOptions.AddSuboptionsPanel(parentName, name, controlCreationFunc)
 		return makePanel(name, parentName, controlCreationFunc)
@@ -533,8 +534,8 @@ do
 		end
 		UIDropDownMenu_SetSelectedValue(dropDown, current)
 		dropDown.default = args.default
-		dropDown.value = args.current
-		dropDown.oldValue = args.current
+		dropDown.value = current
+		dropDown.oldValue = current
 		dropDown.changeFunc = args.setFunc
 		dropDown.SetValue = dropDown_SetValue
 		dropDown:EnableMouse(true)
@@ -928,7 +929,7 @@ end
 --- Add a slash command to open a specific options panel
 -- @param name name of the panel to open
 -- @param ... tuple of slash commands
--- @usage LibStub("LibSimpleOptions-1.01").AddSlashCommand("My Options", "/MyOpt", "/MO")
+-- @usage LibStub("LibSimpleOptions-1.0").AddSlashCommand("My Options", "/MyOpt", "/MO")
 function LibSimpleOptions.AddSlashCommand(name, ...)
 	local num = 0
 	local name_upper = name:upper()

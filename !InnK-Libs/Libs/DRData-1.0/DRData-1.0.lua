@@ -1,6 +1,6 @@
 -- DRData-1.0 by Mayen (BSD License)
 local major = "DRData-1.0"
-local minor = 11038
+local minor = 11039
 assert(LibStub, string.format("%s requires LibStub.", major))
 
 local Data = LibStub:NewLibrary(major, minor)

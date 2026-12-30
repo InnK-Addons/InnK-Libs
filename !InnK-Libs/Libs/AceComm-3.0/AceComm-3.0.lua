@@ -17,7 +17,7 @@ TODO: Time out old data rotting around from dead senders? Not a HUGE deal since 
 
 ]]
 
-local MAJOR, MINOR = "AceComm-3.0", 15
+local MAJOR, MINOR = "AceComm-3.0", 11008
 
 local AceComm,oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
@@ -254,7 +254,15 @@ if not AceComm.callbacks then
 end
 
 AceComm.callbacks.OnUsed = nil
-AceComm.callbacks.OnUnused = nil
+function AceComm.callbacks:OnUnused(_, prefix)
+	local stream = prefix.."\t"
+	local spool = AceComm.multipart_spool
+	for key in pairs(spool) do
+		if strsub(key, 1, #stream) == stream then
+			spool[key] = nil
+		end
+	end
+end
 
 -- A library upgrade can happen after another addon has subscribed.
 if oldminor then

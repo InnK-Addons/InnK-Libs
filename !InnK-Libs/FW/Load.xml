@@ -1,0 +1,12 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file="Init.lua"/>
+	<Script file="Libs\InnK-FW-Glow.lua"/>
+	<Include file="Kernel\Load.xml"/>
+	<Include file="Locale\Load.xml"/>
+	<Script file="Media\Media.lua"/>
+	<Include file="Services\Load.xml"/>
+	<Include file="UI\Load.xml"/>
+	<Script file="Commands.lua"/>
+	<Script file="API.lua"/>
+	<Include file="Options\Load.xml"/>
+</Ui>

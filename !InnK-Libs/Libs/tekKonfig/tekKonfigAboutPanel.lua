@@ -1,7 +1,7 @@
-local lib, oldminor = LibStub:NewLibrary("tekKonfig-AboutPanel", 10005)
-if not lib then
-	return
-end
+
+local lib, oldminor = LibStub:NewLibrary("tekKonfig-AboutPanel", 10006)
+if not lib then return end
+
 
 function lib.new(parent, addonname)
 	local frame = CreateFrame("Frame", nil, InterfaceOptionsFramePanelContainer)
@@ -12,6 +12,7 @@ function lib.new(parent, addonname)
 	return frame
 end
 
+
 local editbox = CreateFrame('EditBox', nil, UIParent)
 editbox:Hide()
 editbox:SetAutoFocus(true)
@@ -20,15 +21,13 @@ editbox:SetFontObject('GameFontHighlightSmall')
 lib.editbox = editbox
 
 local left = editbox:CreateTexture(nil, "BACKGROUND")
-left:SetWidth(8)
-left:SetHeight(20)
+left:SetWidth(8) left:SetHeight(20)
 left:SetPoint("LEFT", -5, 0)
 left:SetTexture("Interface\\Common\\Common-Input-Border")
 left:SetTexCoord(0, 0.0625, 0, 0.625)
 
 local right = editbox:CreateTexture(nil, "BACKGROUND")
-right:SetWidth(8)
-right:SetHeight(20)
+right:SetWidth(8) right:SetHeight(20)
 right:SetPoint("RIGHT", 0, 0)
 right:SetTexture("Interface\\Common\\Common-Input-Border")
 right:SetTexCoord(0.9375, 1, 0, 0.625)
@@ -49,6 +48,7 @@ editbox:SetScript("OnTextChanged", function(self)
 	self:HighlightText()
 end)
 
+
 function lib.OpenEditbox(self)
 	editbox:SetText(self.val)
 	editbox:SetParent(self)
@@ -57,15 +57,10 @@ function lib.OpenEditbox(self)
 	editbox:Show()
 end
 
+
 local fields = {"Version", "Author", "X-Category", "X-License", "X-Email", "X-Website", "X-Credits"}
-local haseditbox = {
-	["Version"] = true,
-	["X-Website"] = true,
-	["X-Email"] = true
-}
-local function HideTooltip()
-	GameTooltip:Hide()
-end
+local haseditbox = {["Version"] = true, ["X-Website"] = true, ["X-Email"] = true}
+local function HideTooltip() GameTooltip:Hide() end
 local function ShowTooltip(self)
 	GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT")
 	GameTooltip:SetText("Click and press Ctrl-C to copy")
@@ -76,7 +71,7 @@ function lib.OnShow(frame)
 
 	local title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
 	title:SetPoint("TOPLEFT", 16, -16)
-	title:SetText((frame.parent or frame.addonname) .. " - About")
+	title:SetText((frame.parent or frame.addonname).." - About")
 
 	local subtitle = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 	subtitle:SetHeight(32)
@@ -88,16 +83,13 @@ function lib.OnShow(frame)
 	subtitle:SetText(notes)
 
 	local anchor
-	for _, field in pairs(fields) do
+	for _,field in pairs(fields) do
 		local val = GetAddOnMetadata(frame.addonname, field)
 		if val then
 			local title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
 			title:SetWidth(75)
-			if not anchor then
-				title:SetPoint("TOPLEFT", subtitle, "BOTTOMLEFT", -2, -8)
-			else
-				title:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -6)
-			end
+			if not anchor then title:SetPoint("TOPLEFT", subtitle, "BOTTOMLEFT", -2, -8)
+			else title:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -6) end
 			title:SetJustifyH("RIGHT")
 			title:SetText(field:gsub("X%-", ""))
 
@@ -105,7 +97,7 @@ function lib.OnShow(frame)
 			detail:SetPoint("LEFT", title, "RIGHT", 4, 0)
 			detail:SetPoint("RIGHT", -16, 0)
 			detail:SetJustifyH("LEFT")
-			detail:SetText((haseditbox[field] and "|cff9999ff" or "") .. val)
+			detail:SetText((haseditbox[field] and "|cff9999ff" or "").. val)
 
 			if haseditbox[field] then
 				local button = CreateFrame("Button", nil, frame)

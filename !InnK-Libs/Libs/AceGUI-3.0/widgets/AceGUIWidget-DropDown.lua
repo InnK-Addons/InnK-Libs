@@ -35,7 +35,7 @@ end
 
 do
 	local widgetType = "Dropdown-Pullout"
-	local widgetVersion = 7
+	local widgetVersion = 11004
 
 	--[[ Static data ]]--
 
@@ -350,7 +350,7 @@ end
 
 do
 	local widgetType = "Dropdown"
-	local widgetVersion = 39
+	local widgetVersion = 11036
 
 	--[[ Static data ]]--
 

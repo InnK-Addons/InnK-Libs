@@ -9,7 +9,7 @@ Dependencies: LibStub, CallbackHandler-1.0
 License: LGPL v2.1
 ]]
 
-local MAJOR, MINOR = "LibSharedMedia-3.0", 5000406
+local MAJOR, MINOR = "LibSharedMedia-3.0", 5000407
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not lib then return end
@@ -201,11 +201,13 @@ local function rebuildMediaList(mediatype)
 	if not mtable then return end
 	if not mediaList[mediatype] then mediaList[mediatype] = {} end
 	local mlist = mediaList[mediatype]
-	-- list can only get larger, so simply overwrite it
 	local i = 0
 	for k in pairs(mtable) do
 		i = i + 1
 		mlist[i] = k
+	end
+	for j = #mlist, i + 1, -1 do
+		mlist[j] = nil
 	end
 	table_sort(mlist)
 	mediaListUnsorted[mediatype] = nil

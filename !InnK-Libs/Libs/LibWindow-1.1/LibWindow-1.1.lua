@@ -11,10 +11,11 @@ License: Public Domain
 ]]
 
 local MAJOR = "LibWindow-1.1"
-local MINOR = tonumber(("$Revision: 8 $"):match("(%d+)"))
+local MINOR = 11006
 
 local lib = LibStub:NewLibrary(MAJOR,MINOR)
 if not lib then return end
+local previousSetScale = lib.SetScale
 
 local min,max,abs = min,max,abs
 local pairs = pairs
@@ -204,8 +205,7 @@ end
 
 mixins["SetScale"]=true
 function lib.SetScale(frame, scale)
-	setStorage(frame, "scale", scale);
-	(frame.lw11origSetScale or frame.SetScale)(frame,scale)
+	setStorage(frame, "scale", scale)
 	lib.RestorePosition(frame)
 end
 
@@ -249,7 +249,7 @@ end
 ---------------------------------------------------------
 
 function lib.OnMouseWheel(frame, dir)
-	local scale = getStorage(frame, "scale")
+	local scale = getStorage(frame, "scale") or frame:GetScale()
 	if dir<0 then
 		scale=max(scale*0.9, 0.1)
 	else
@@ -304,7 +304,13 @@ function lib:Embed(target)
 	if not target or not target[0] or not target.GetObjectType then
 		error("Usage: LibWindow:Embed(frame)", 1)
 	end
-	target.lw11origSetScale = target.SetScale
+	if not target.lw11origSetScale or target.lw11origSetScale == previousSetScale then
+		-- Older embeds overwrote SetScale without saving the frame method.
+		if target.SetScale == previousSetScale or target.SetScale == self.SetScale then
+			target.SetScale = nil
+		end
+		target.lw11origSetScale = target.SetScale or lib.utilFrame.SetScale
+	end
 	for name, _ in pairs(mixins) do
 		target[name] = self[name]
 	end

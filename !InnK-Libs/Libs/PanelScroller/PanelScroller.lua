@@ -26,7 +26,7 @@
 --]]
 
 local LIBRARY_VERSION_MAJOR = "PanelScroller"
-local LIBRARY_VERSION_MINOR = 10002
+local LIBRARY_VERSION_MINOR = 10003
 
 local lib = LibStub:NewLibrary(LIBRARY_VERSION_MAJOR, LIBRARY_VERSION_MINOR)
 if not lib then return end
@@ -132,13 +132,13 @@ end
 function kit:ScrollToCoords(x, y)
 	if x then
 		local dest = math.max(0, math.min(x, self.hSize))
-		if (abs(dest - x) > 0.01) then
+		if (abs(dest - self.hScroll:GetValue()) > 0.01) then
 			self.hScroll:SetValue(dest)
 		end
 	end
 	if y then
 		local dest = math.max(0, math.min(y, self.vSize))
-		if (abs(dest - y) > 0.01) then
+		if (abs(dest - self.vScroll:GetValue()) > 0.01) then
 			self.vScroll:SetValue(dest)
 		end
 	end

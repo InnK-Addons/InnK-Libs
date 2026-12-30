@@ -1,7 +1,7 @@
 --[[-----------------------------------------------------------------------------
 EditBox Widget
 -------------------------------------------------------------------------------]]
-local Type, Version = "EditBox", 31
+local Type, Version = "EditBox", 11029
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
@@ -11,7 +11,7 @@ local tostring, pairs = tostring, pairs
 -- WoW APIs
 local PlaySound = PlaySound
 local GetMacroInfo = GetMacroInfo
-local GetCursorInfo, ClearCursor, GetSpellInfo = GetCursorInfo, ClearCursor, GetSpellInfo
+local GetCursorInfo, ClearCursor, GetSpellBookItemName = GetCursorInfo, ClearCursor, GetSpellBookItemName
 local CreateFrame, UIParent = CreateFrame, UIParent
 local _G = _G
 
@@ -81,12 +81,14 @@ local function EditBox_OnReceiveDrag(frame)
 	local name
 	if type == "item" then
 		name = info
-	elseif type == "spell" then
-		name = GetSpellInfo(id, info)
+	elseif type == "spell" and id and info then
+		local rank
+		name, rank = GetSpellBookItemName(id, info)
+		if name and name ~= "" and rank and rank:match("%d") then name = name.."("..rank..")" end
 	elseif type == "macro" then
 		name = GetMacroInfo(id)
 	end
-	if name then
+	if name and name ~= "" then
 		self:SetText(name)
 		self:Fire("OnEnterPressed", name)
 		ClearCursor()

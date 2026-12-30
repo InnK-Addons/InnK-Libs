@@ -11,7 +11,7 @@ License: LGPL v2.1
 ]]
 
 local MAJOR_VERSION = "Deformat-2.0"
-local MINOR_VERSION = 100049
+local MINOR_VERSION = 100050
 
 
 if not AceLibrary then error(MAJOR_VERSION .. " requires AceLibrary") end

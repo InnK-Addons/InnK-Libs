@@ -6,11 +6,10 @@ https://www.wowace.com/projects/libbuttonglow-1-0
 -- luacheck: globals CreateFromMixins ObjectPoolMixin CreateTexturePool CreateFramePool
 
 local MAJOR_VERSION = "LibCustomGlow-1.0"
-local MINOR_VERSION = 102
+local MINOR_VERSION = 10017
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
-local lib, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
+local lib = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
-local reusePools = oldversion and oldversion >= 101
 local Masque = LibStub("Masque", true)
 
 local pairs, ipairs = pairs, ipairs
@@ -76,7 +75,8 @@ local TexPoolResetter = function(pool, tex)
   tex:Hide()
   tex:ClearAllPoints()
 end
-local GlowTexPool = reusePools and lib.GlowTexPool or CreateTexturePool(GlowParent, "ARTWORK", 7, nil, TexPoolResetter)
+-- Keep active glows owned by the same pools when upgrading a loaded library.
+local GlowTexPool = lib.GlowTexPool or CreateTexturePool(GlowParent, "ARTWORK", 7, nil, TexPoolResetter)
 lib.GlowTexPool = GlowTexPool
 GlowTexPool.resetterFunc = TexPoolResetter
 
@@ -103,7 +103,7 @@ local FramePoolResetter = function(framePool, frame)
   frame:ClearAllPoints()
 end
 
-local GlowFramePool = reusePools and lib.GlowFramePool or CreateFramePool("Frame", GlowParent, "", FramePoolResetter)
+local GlowFramePool = lib.GlowFramePool or CreateFramePool("Frame", GlowParent, "", FramePoolResetter)
 lib.GlowFramePool = GlowFramePool
 GlowFramePool.resetterFunc = FramePoolResetter
 
@@ -618,7 +618,7 @@ local function ButtonGlowResetter(framePool,frame)
   frame:Hide()
   frame:ClearAllPoints()
 end
-local ButtonGlowPool = reusePools and lib.ButtonGlowPool or CreateFramePool("Frame", GlowParent, "", ButtonGlowResetter)
+local ButtonGlowPool = lib.ButtonGlowPool or CreateFramePool("Frame", GlowParent, "", ButtonGlowResetter)
 lib.ButtonGlowPool = ButtonGlowPool
 ButtonGlowPool.resetterFunc = ButtonGlowResetter
 
@@ -753,19 +753,21 @@ local function configureButtonGlow(f, alpha)
   f:SetScript("OnHide", bgHide)
 end
 
-local function updateAlphaAnim(f,alpha)
-  for _,anim in pairs(f.animIn.appear) do
-    anim.change = alpha
+local function updateAlphaChange(animations, change)
+  for _, anim in pairs(animations) do
+    -- Older pooled buttons used fromAlpha/toAlpha instead of a signed change.
+    if anim.change == nil then
+      anim:SetScript("OnUpdate", AlphaAnimation_OnUpdate)
+    end
+    anim.change = change
   end
-  for _,anim in pairs(f.animIn.fade) do
-    anim.change = -alpha
-  end
-  for _,anim in pairs(f.animOut.appear) do
-    anim.change = alpha
-  end
-  for _,anim in pairs(f.animOut.fade) do
-    anim.change = -alpha
-  end
+end
+
+local function updateAlphaAnim(f, alpha)
+  updateAlphaChange(f.animIn.appear, alpha)
+  updateAlphaChange(f.animIn.fade, -alpha)
+  updateAlphaChange(f.animOut.appear, alpha)
+  updateAlphaChange(f.animOut.fade, -alpha)
 end
 
 local ButtonGlowTextures = {["spark"] = true, ["innerGlow"] = true, ["innerGlowOver"] = true, ["outerGlow"] = true, ["outerGlowOver"] = true, ["ants"] = true}
@@ -817,8 +819,8 @@ function lib.ButtonGlow_Start(r, color, frequency, frameLevel)
         f[texture]:SetVertexColor(1, 1, 1)
         local alpha = math.min(f[texture]:GetAlpha()/noZero(f.color and f.color[4] or 1), 1)
         f[texture]:SetAlpha(alpha)
-        updateAlphaAnim(f, 1)
       end
+      updateAlphaAnim(f, 1)
       f.color = false
     else
       updateButtonGlowTextures(f, true)
@@ -826,8 +828,8 @@ function lib.ButtonGlow_Start(r, color, frequency, frameLevel)
         f[texture]:SetVertexColor(color[1], color[2], color[3])
         local alpha = math.min(f[texture]:GetAlpha()/noZero(f.color and f.color[4] or 1)*color[4], 1)
         f[texture]:SetAlpha(alpha)
-        updateAlphaAnim(f, color and color[4] or 1)
       end
+      updateAlphaAnim(f, color[4] or 1)
       f.color = color
     end
     f.throttle = throttle
@@ -984,7 +986,7 @@ local function ProcGlowResetter(framePool, frame)
   end
 end
 
-local ProcGlowPool = reusePools and lib.ProcGlowPool or CreateFramePool("Frame", GlowParent, "", ProcGlowResetter)
+local ProcGlowPool = lib.ProcGlowPool or CreateFramePool("Frame", GlowParent, "", ProcGlowResetter)
 lib.ProcGlowPool = ProcGlowPool
 ProcGlowPool.resetterFunc = ProcGlowResetter
 

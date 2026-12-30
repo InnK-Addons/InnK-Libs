@@ -1,7 +1,7 @@
 --[[-----------------------------------------------------------------------------
 ColorPicker Widget
 -------------------------------------------------------------------------------]]
-local Type, Version = "ColorPicker", 31
+local Type, Version = "ColorPicker", 11027
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
@@ -18,24 +18,20 @@ local CreateFrame, UIParent = CreateFrame, UIParent
 --[[-----------------------------------------------------------------------------
 Support functions
 -------------------------------------------------------------------------------]]
-local function ColorCallback(self, r, g, b, a, isAlpha)
-	if not self.HasAlpha then
-		a = 1
-	end
-	if ColorPickerFrame.noColorCallback then return end
-	local visible = ColorPickerFrame:IsVisible()
-	if visible and r == self.r and g == self.g and b == self.b and a == self.a then return end
-	self:SetColor(r, g, b, a)
-	if visible then
-		--colorpicker is still open
-		self:Fire("OnValueChanged", r, g, b, a)
-	else
-		--colorpicker is closed, color callback is first, ignore it,
-		--alpha callback is the final call after it closes so confirm now
-		if isAlpha then
-			self:Fire("OnValueConfirmed", r, g, b, a)
-		end
-	end
+local function OwnsPicker(self, picker)
+	return self.picker == picker and ColorPickerFrame.func == picker.color
+		and ColorPickerFrame.opacityFunc == picker.opacity and ColorPickerFrame.cancelFunc == picker.cancel
+end
+
+local function ReleasePicker(self)
+	local picker = self.picker
+	if not picker then return end
+	local owned = OwnsPicker(self, picker)
+	self.picker = nil
+	if ColorPickerFrame.func == picker.color then ColorPickerFrame.func = nil end
+	if ColorPickerFrame.opacityFunc == picker.opacity then ColorPickerFrame.opacityFunc = nil end
+	if ColorPickerFrame.cancelFunc == picker.cancel then ColorPickerFrame.cancelFunc = nil end
+	if owned and ColorPickerFrame:IsShown() then HideUIPanel(ColorPickerFrame) end
 end
 
 --[[-----------------------------------------------------------------------------
@@ -50,39 +46,47 @@ local function Control_OnLeave(frame)
 end
 
 local function ColorSwatch_OnClick(frame)
-	HideUIPanel(ColorPickerFrame)
 	local self = frame.obj
-	if not self.disabled then
-		ColorPickerFrame:SetFrameStrata("FULLSCREEN_DIALOG")
-		ColorPickerFrame:SetFrameLevel(frame:GetFrameLevel() + 10)
-		ColorPickerFrame:SetClampedToScreen(true)
+	if self.disabled then return end
+	HideUIPanel(ColorPickerFrame)
+	ColorPickerFrame:SetFrameStrata("FULLSCREEN_DIALOG")
+	ColorPickerFrame:SetFrameLevel(frame:GetFrameLevel() + 10)
+	ColorPickerFrame:SetClampedToScreen(true)
 
-		ColorPickerFrame.func = function()
-			if not ColorPickerFrame:IsVisible() then return end
-			local r, g, b = ColorPickerFrame:GetColorRGB()
-			local a = 1 - OpacitySliderFrame:GetValue()
-			ColorCallback(self, r, g, b, a)
+	local r, g, b, a = self.r, self.g, self.b, self.HasAlpha and self.a or 1
+	local picker = {}
+	self.picker = picker
+	local function Update(cancel)
+		if not picker.ready or ColorPickerFrame.noColorCallback or not OwnsPicker(self, picker) then return end
+		local red, green, blue, alpha = r, g, b, a
+		if not cancel then
+			red, green, blue = ColorPickerFrame:GetColorRGB()
+			alpha = self.HasAlpha and 1 - OpacitySliderFrame:GetValue() or 1
 		end
-
-		ColorPickerFrame.hasOpacity = self.HasAlpha
-		ColorPickerFrame.opacityFunc = function()
-			local r, g, b = ColorPickerFrame:GetColorRGB()
-			local a = 1 - OpacitySliderFrame:GetValue()
-			ColorCallback(self, r, g, b, a, true)
+		local confirmed = cancel or not ColorPickerFrame:IsVisible()
+		if confirmed then
+			-- A callback can immediately release or reopen this widget.
+			ReleasePicker(self)
+		elseif red == self.r and green == self.g and blue == self.b and alpha == self.a then
+			return
 		end
-
-		local r, g, b, a = self.r, self.g, self.b, self.a
-		if self.HasAlpha then
-			ColorPickerFrame.opacity = 1 - (a or 1)
-		end
-		ColorPickerFrame:SetColorRGB(r, g, b)
-
-		ColorPickerFrame.cancelFunc = function()
-			ColorCallback(self, r, g, b, a, true)
-		end
-
-		ShowUIPanel(ColorPickerFrame)
+		self:SetColor(red, green, blue, alpha)
+		self:Fire(confirmed and "OnValueConfirmed" or "OnValueChanged", red, green, blue, alpha)
 	end
+	picker.color = function()
+		-- OK hides the panel, then calls the color and opacity handlers in order.
+		if ColorPickerFrame:IsVisible() then Update(false) end
+	end
+	picker.opacity = function() Update(false) end
+	picker.cancel = function() Update(true) end
+	ColorPickerFrame.func = picker.color
+	ColorPickerFrame.opacityFunc = picker.opacity
+	ColorPickerFrame.cancelFunc = picker.cancel
+	ColorPickerFrame.hasOpacity = self.HasAlpha
+	ColorPickerFrame.opacity = 1 - a
+	ColorPickerFrame:SetColorRGB(r, g, b)
+	ShowUIPanel(ColorPickerFrame)
+	picker.ready = true
 	AceGUI:ClearFocus()
 end
 
@@ -99,7 +103,7 @@ local methods = {
 		self:SetLabel(nil)
 	end,
 
-	-- ["OnRelease"] = nil,
+	["OnRelease"] = ReleasePicker,
 
 	["SetLabel"] = function(self, text)
 		self.text:SetText(text)
@@ -120,6 +124,7 @@ local methods = {
 	["SetDisabled"] = function(self, disabled)
 		self.disabled = disabled
 		if self.disabled then
+			ReleasePicker(self)
 			self.frame:Disable()
 			self.text:SetTextColor(0.5, 0.5, 0.5)
 		else

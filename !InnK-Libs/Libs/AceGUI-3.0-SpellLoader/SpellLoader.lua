@@ -1,5 +1,5 @@
 local major = "AceGUI-3.0-SpellLoader"
-local minor = 10001
+local minor = 11002
 
 local SpellLoader = LibStub:NewLibrary(major, minor)
 if( not SpellLoader ) then return end
@@ -18,10 +18,26 @@ end
 
 function SpellLoader:UnregisterPredictor(frame)
 	self.predictors[frame] = nil
+	if self.loader and not next(self.predictors) then self.loader:Hide() end
+end
+
+local function QueryPredictors()
+	for predictor in pairs(predictors) do
+		local editBox = predictor.obj and predictor.obj.editBox
+		if editBox and editBox.HasFocus then
+			if editBox:HasFocus() then predictor:Query() end
+		elseif predictor:IsVisible() then
+			predictor:Query()
+		end
+	end
 end
 
 function SpellLoader:StartLoading()
-	if( self.loader ) then return end
+	if self.complete then return end
+	if self.loader and self.loader:GetScript("OnUpdate") then
+		self.loader:Show()
+		return
+	end
 
 	local blacklist = {
 		["Interface\\Icons\\Trade_Alchemy"] = true,
@@ -38,18 +54,13 @@ function SpellLoader:StartLoading()
 	}
 		
 	local timeElapsed, totalInvalid, currentIndex = 0, 0, 0
-	self.loader = CreateFrame("Frame")
+	self.loader = self.loader or CreateFrame("Frame")
+	self.loader:Show()
 	self.loader:SetScript("OnUpdate", function(self, elapsed)
 		timeElapsed = timeElapsed + elapsed
 		if( timeElapsed < TIMER_THROTTLE ) then return end
 		timeElapsed = timeElapsed - TIMER_THROTTLE
 		
-		-- 5,000 invalid spells in a row means it's a safe assumption that there are no more spells to query
-		if( totalInvalid >= 5000 ) then
-			self:Hide()
-			return
-		end
-
 		-- Load as many spells in
 		for spellID=currentIndex + 1, currentIndex + SPELLS_PER_RUN do
 			local name, rank, icon = GetSpellInfo(spellID)
@@ -59,28 +70,29 @@ function SpellLoader:StartLoading()
 			-- Alchemy use two icons, the Trade_* for the actual crafted spell and a different icon for the actual buff
 			-- Passive spells have no use as well, since they are well passive and can't actually be used
 			if( name and not blacklist[icon] and rank ~= SPELL_PASSIVE ) then
-				name = string.lower(name)
-				
-				SpellLoader.spellsLoaded = SpellLoader.spellsLoaded + 1
-				spells[spellID] = string.lower(name)
-				
+				if not spells[spellID] then
+					SpellLoader.spellsLoaded = SpellLoader.spellsLoaded + 1
+					spells[spellID] = string.lower(name)
+				end
 				totalInvalid = 0
 			else
 				totalInvalid = totalInvalid + 1
 			end
 		end
 		
-		-- Every ~1 second it will update any visible predictors to make up for the fact that the data is delay loaded
-		if( currentIndex % 5000 == 0 ) then
-			for predictor in pairs(predictors) do
-				if( predictor:IsVisible() ) then
-					predictor:Query()
-				end
-			end
-		end
-
-		
-		-- Increment and do it all over!
+		local refresh = currentIndex % 5000 == 0
 		currentIndex = currentIndex + SPELLS_PER_RUN
+		if totalInvalid >= 5000 then
+			SpellLoader.complete = true
+			self:Hide()
+			self:SetScript("OnUpdate", nil)
+		end
+		if refresh or SpellLoader.complete then QueryPredictors() end
 	end)
+end
+
+-- Replace the previous loader's callback without allocating a second frame.
+if SpellLoader.loader then
+	SpellLoader.loader:SetScript("OnUpdate", nil)
+	if SpellLoader.loader:IsShown() and not SpellLoader.complete then SpellLoader:StartLoading() end
 end

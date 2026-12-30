@@ -10,7 +10,7 @@ Dependencies: LibStub
 License: Public Domain, Absolutely no Warranty.
 ]]
 
-local MAJOR, MINOR = "LibBossIDs-1.0", 10088
+local MAJOR, MINOR = "LibBossIDs-1.0", 10089
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not lib then return end

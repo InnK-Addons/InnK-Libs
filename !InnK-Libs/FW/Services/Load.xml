@@ -1,0 +1,14 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file="CLEU\CLEU.lua"/>
+	<Script file="CLEU\Flags.lua"/>
+	<Script file="CLEU\Watchdog.lua"/>
+	<Script file="Comm\Comm.lua"/>
+	<Script file="Comm\Packet.lua"/>
+	<Script file="Comm\Codec.lua"/>
+	<Script file="Comm\Outbox.lua"/>
+	<Script file="Comm\Inbox.lua"/>
+	<Script file="Comm\Reliable.lua"/>
+	<Script file="Comm\Peers.lua"/>
+	<Script file="Comm\Diag.lua"/>
+	<Script file="Profiles.lua"/>
+</Ui>

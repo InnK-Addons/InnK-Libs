@@ -18,17 +18,13 @@ License: LGPL v2.1
 ]]
 
 local ACELIBRARY_MAJOR = "AceLibrary"
-local ACELIBRARY_MINOR = 101091
+local ACELIBRARY_MINOR = 101092
 
 local _G = getfenv(0)
 local previous = _G[ACELIBRARY_MAJOR]
 if previous and not previous:IsNewVersion(ACELIBRARY_MAJOR, ACELIBRARY_MINOR) then return end
 
 local LibStub = _G.LibStub
-
--- If you don't want AceLibrary to enable libraries that are LoadOnDemand but
--- disabled in the addon screen, set this to true.
-local DONT_ENABLE_LIBRARIES = nil
 
 local function safecall(func,...)
     local success, err = pcall(func,...)
@@ -324,21 +320,6 @@ do
 	end
 end
 
-local function TryToEnable(addon)
-	if DONT_ENABLE_LIBRARIES then return end
-	local isondemand = IsAddOnLoadOnDemand(addon)
-	if isondemand then
-		local _, _, _, enabled = GetAddOnInfo(addon)
-		EnableAddOn(addon)
-		local _, _, _, _, loadable = GetAddOnInfo(addon)
-		if not loadable and not enabled then
-			DisableAddOn(addon)
-		end
-
-		return loadable
-	end
-end
-
 -- @method      TryToLoadStandalone
 -- @brief       Attempt to find and load a standalone version of the requested library
 -- @param major A string representing the major version
@@ -350,25 +331,18 @@ local function TryToLoadStandalone(major)
 
 	AceLibrary.scannedlibs[major] = true
 
-	local name, _, _, enabled, loadable = GetAddOnInfo(major)
-	
-	loadable = (enabled and loadable) or TryToEnable(name)
-	
+	local name, _, _, _, loadable = GetAddOnInfo(major)
 	local loaded = false
-	if loadable then
-		loaded = true
-		LoadAddOn(name)
+	if name and loadable then
+		loaded = LoadAddOn(name) or false
 	end
-	
-	local field = "X-AceLibrary-" .. major 
+
+	local field = "X-AceLibrary-" .. major
 	for i = 1, GetNumAddOns() do
 		if GetAddOnMetadata(i, field) then
-			name, _, _, enabled, loadable = GetAddOnInfo(i)
-			
-			loadable = (enabled and loadable) or TryToEnable(name)
-			if loadable then
-				loaded = true
-				LoadAddOn(name)
+			local provider, _, _, _, available = GetAddOnInfo(i)
+			if provider and provider ~= name and available then
+				loaded = LoadAddOn(provider) or loaded
 			end
 		end
 	end

@@ -26,7 +26,7 @@
 --]]
 
 local LIBRARY_VERSION_MAJOR = "ScrollSheet"
-local LIBRARY_VERSION_MINOR = 10012
+local LIBRARY_VERSION_MINOR = 10013
 
 local lib = LibStub:NewLibrary(LIBRARY_VERSION_MAJOR, LIBRARY_VERSION_MINOR)
 if not lib then return end
@@ -134,13 +134,9 @@ function kit:SetData(input, instyle)
 
 	local data = self.data
 	local style = self.style
-	local n = #data
-
-	-- Clean up existing data cells
-	for i = n, 1, -1 do
-		data[i] = nil
-		style[i] = nil
-	end
+	-- Both tables can be sparse when cells are blank or unstyled.
+	wipe(data)
+	wipe(style)
 
 	-- Copy the data portion of the input table into the data table,
 	-- and the style portion into the style table.
@@ -148,15 +144,18 @@ function kit:SetData(input, instyle)
 	for i = 1, nRows do
 		sort[i] = i -- Initialize sort table to natural order
 
+		local rowStyle
 		if input[i] then
 			for k,v in pairs(input[i]) do
-				if type(k) == "string" and type(v) == "table" and #v > 0 then
-					style[pos][k] = replicate(v)
+				if type(k) == "string" then
+					rowStyle = rowStyle or {}
+					rowStyle[k] = v
 				end
 			end
 		end
 		for j = 1, nCols do
 			pos = (i-1)*nCols+j
+			if rowStyle then style[pos] = replicate(rowStyle) end
 
 			if input[i] and input[i][j] then
 				content = input[i][j]				-- temporary, no need to replicate here
@@ -422,7 +421,8 @@ function kit:Render()
 					red, green, blue = unpack(settings['textColor'])
 				elseif settings["date"] then
 					text = date(settings["date"], text)
-				elseif settings["rowColor"] then
+				end
+				if settings["rowColor"] then
 					rowR, rowG, rowB, rowA1, rowA2, direction = unpack(settings['rowColor'])
 				end
 

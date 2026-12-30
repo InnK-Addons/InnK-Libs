@@ -33,7 +33,7 @@
 ---------------------------------------------------------------------------]]
 
 local major = "Dongle-1.2"
-local minor = 10674
+local minor = 10675
 
 assert(DongleStub, string.format("%s requires DongleStub.", major))
 

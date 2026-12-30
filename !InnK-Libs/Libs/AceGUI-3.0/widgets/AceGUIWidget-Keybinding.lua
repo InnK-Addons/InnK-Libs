@@ -2,7 +2,7 @@
 Keybinding Widget
 Set Keybindings in the Config UI.
 -------------------------------------------------------------------------------]]
-local Type, Version = "Keybinding", 28
+local Type, Version = "Keybinding", 11026
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
@@ -25,15 +25,24 @@ local function Control_OnLeave(frame)
 	frame.obj:Fire("OnLeave")
 end
 
+local function StopCapture(self)
+	if not self.waitingForKey then return end
+	self.waitingForKey = nil
+	self.button:EnableKeyboard(false)
+	self.button:EnableMouseWheel(false)
+	self.button:UnlockHighlight()
+	self.msgframe:Hide()
+end
+
+local function Control_OnHide(frame)
+	StopCapture(frame.obj)
+end
+
 local function Keybinding_OnClick(frame, button)
 	if button == "LeftButton" or button == "RightButton" then
 		local self = frame.obj
 		if self.waitingForKey then
-			frame:EnableKeyboard(false)
-			frame:EnableMouseWheel(false)
-			self.msgframe:Hide()
-			frame:UnlockHighlight()
-			self.waitingForKey = nil
+			StopCapture(self)
 		else
 			frame:EnableKeyboard(true)
 			frame:EnableMouseWheel(true)
@@ -70,11 +79,7 @@ local function Keybinding_OnKeyDown(frame, key)
 			end
 		end
 
-		frame:EnableKeyboard(false)
-		frame:EnableMouseWheel(false)
-		self.msgframe:Hide()
-		frame:UnlockHighlight()
-		self.waitingForKey = nil
+		StopCapture(self)
 
 		if not self.disabled then
 			self:SetKey(keyPressed)
@@ -121,11 +126,12 @@ local methods = {
 		self.button:EnableMouseWheel(false)
 	end,
 
-	-- ["OnRelease"] = nil,
+	["OnRelease"] = StopCapture,
 
 	["SetDisabled"] = function(self, disabled)
 		self.disabled = disabled
 		if disabled then
+			StopCapture(self)
 			self.button:Disable()
 			self.label:SetTextColor(0.5,0.5,0.5)
 		else
@@ -238,6 +244,7 @@ local function Constructor()
 		widget[method] = func
 	end
 	button.obj = widget
+	frame:SetScript("OnHide", Control_OnHide)
 
 	return AceGUI:RegisterAsWidget(widget)
 end
