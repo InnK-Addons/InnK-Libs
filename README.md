@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/InnK-Addons/InnK-Libs/releases"><img src="https://img.shields.io/badge/Reborn-ZIP-ffb31a?style=for-the-badge&labelColor=0a0d1c" alt="Выпуски для Reborn"></a>
+  <a href="https://github.com/InnK-Addons/InnK-Libs/releases/download/reborn-latest/InnK-Libs-reborn-latest.zip"><img src="https://img.shields.io/badge/Reborn-ZIP-ffb31a?style=for-the-badge&labelColor=0a0d1c" alt="Скачать последнюю сборку для Reborn"></a>
   <a href="https://discord.gg/innk"><img src="https://img.shields.io/badge/Discord-InnK_Addons-b46bff?style=for-the-badge&logo=discord&logoColor=white&labelColor=0a0d1c" alt="Discord"></a>
 </p>
 
@@ -11,12 +11,12 @@
 
 ### Установка
 
-На [странице выпусков](https://github.com/InnK-Addons/InnK-Libs/releases) выберите самый свежий выпуск для своего клиента. У каждого клиента своя нумерация версий. Пока идёт тестирование Reborn, выбирайте для него выпуск с пометкой **Pre-release** и тегом `reborn-v…`. Метка **Latest** пока указывает на 3.3.5a.
+Скачайте последнюю сборку для своего клиента. У каждого клиента своя нумерация версий.
 
-| Клиент | Пример тега | Архив в разделе Assets |
-| --- | --- | --- |
-| [Sirus 3.3.5a](https://github.com/InnK-Addons/InnK-Libs/tree/main) | `v1.4.1` | `InnK-Libs-latest.zip` |
-| [Sirus Reborn](https://github.com/InnK-Addons/InnK-Libs/tree/reborn) | `reborn-v0.3.0` | `InnK-Libs-reborn-latest.zip` |
+| Клиент | Скачать ZIP |
+| --- | --- |
+| [Sirus Reborn](https://github.com/InnK-Addons/InnK-Libs/tree/reborn) | [InnK-Libs-reborn-latest.zip](https://github.com/InnK-Addons/InnK-Libs/releases/download/reborn-latest/InnK-Libs-reborn-latest.zip) |
+| [Sirus 3.3.5a](https://github.com/InnK-Addons/InnK-Libs/tree/main) | [InnK-Libs-latest.zip](https://github.com/InnK-Addons/InnK-Libs/releases/latest/download/InnK-Libs-latest.zip) |
 
 Закройте игру. Извлеките папку `!InnK-Libs` в `Interface\AddOns` выбранного клиента. Сохраните восклицательный знак в имени папки, чтобы библиотеки загрузились первыми. Если установлены оба клиента, каждому нужна своя папка `!InnK-Libs`.
 
