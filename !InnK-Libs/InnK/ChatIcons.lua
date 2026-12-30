@@ -43,6 +43,9 @@ local REALMS = {
 		pepe       = 'Murr',
 		skull2     = 'Oldpain Pain Пеин Пейн Пэин',
 	},
+	Reborn = {
+		pepe = 'Murr',
+	},
 	Soulseeker = {
 		fxpw = 'Fxpw',
 		pepe = 'Выстрелбелка',
@@ -118,10 +121,9 @@ local homeRealm
 function Chat.GetIcon(sender, height)
 	if type(sender) ~= "string" or sender == "" or sender:sub(1, 2) == "0x" then return end
 	local name, realm = sender:match("^([^%-]+)%-(.+)$")
-	if realm then
-		realm = RealmKey(realm)
-	else
-		name = sender
+	realm = realm and RealmKey(realm)
+	if not realm or realm == "wow" then
+		name = name or sender
 		if not homeRealm then
 			local current = GetRealmName()
 			if current and current ~= "" then homeRealm = RealmKey(current) end
