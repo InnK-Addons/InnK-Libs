@@ -11,7 +11,7 @@ ns.AfterCombat = AfterCombat
 
 local me = ns.Owner("InnKFW.AfterCombat")
 local pending = {}
-local npending, watched, listening = 0, false, false
+local npending, watched, leaving = 0, false, false
 
 local function call(owner, key, h)
 	Scheduler.call(owner, h, key)
@@ -20,6 +20,7 @@ end
 local sync, retry
 
 local function onEnter()
+	leaving = false
 	if retry then retry:Hide() end
 	if watched then Bus.Set(TOPIC, true) end
 end
@@ -27,14 +28,8 @@ end
 local function onLeave()
 	-- PLAYER_REGEN_ENABLED may arrive before the secure lock is released.
 	-- The scheduler can still be asleep if only the settings were requested.
-	if InCombatLockdown() then
-		if not retry then
-			retry = CreateFrame("Frame")
-			retry:SetScript("OnUpdate", onLeave)
-		end
-		retry:Show()
-		return
-	end
+	leaving = not not InCombatLockdown()
+	if leaving then return sync() end
 	if retry then retry:Hide() end
 	if watched then Bus.Set(TOPIC, false) end
 	for owner, keys in pairs(pending) do
@@ -45,22 +40,22 @@ local function onLeave()
 		end
 		if pending[owner] == keys and not next(keys) then pending[owner] = nil end
 	end
-	sync()
 end
 
 function sync()
-	local need = watched or npending > 0
-	if need == listening then return end
-	listening = need
-	if need then
-		Events.On(me, "PLAYER_REGEN_DISABLED", onEnter)
-		Events.On(me, "PLAYER_REGEN_ENABLED", onLeave)
-	else
-		if retry then retry:Hide() end
-		Events.Off(me, "PLAYER_REGEN_DISABLED")
-		Events.Off(me, "PLAYER_REGEN_ENABLED")
+	if leaving and (watched or npending > 0) then
+		if not retry then
+			retry = CreateFrame("Frame")
+			retry:SetScript("OnUpdate", onLeave)
+		end
+		retry:Show()
+	elseif retry then
+		retry:Hide()
 	end
 end
+
+Events.On(me, "PLAYER_REGEN_DISABLED", onEnter)
+Events.On(me, "PLAYER_REGEN_ENABLED", onLeave)
 
 function AfterCombat.Add(owner, key, h)
 	ns.Util.CheckKey(key)

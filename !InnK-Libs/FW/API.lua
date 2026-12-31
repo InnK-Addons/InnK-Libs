@@ -36,6 +36,10 @@ function pub:Condition(id, title)
 	end
 end
 
+function pub:GetWorldEntry()
+	return Modules.GetWorldEntry()
+end
+
 function pub:Locale(id)
 	return ns.Locale(id)
 end
@@ -47,6 +51,7 @@ end
 pub.Modules = {
 	HasMethod = function(_, name) return type(Modules.proto[name]) == "function" end,
 	Get = function(_, id) return Modules.Get(id) end,
+	Restart = function(_, id) return Modules.Restart(id) end,
 	List = function() return Modules.List() end,
 }
 

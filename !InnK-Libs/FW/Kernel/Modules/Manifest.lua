@@ -31,6 +31,12 @@ function ns.Modules.Normalize(id, man)
 	if type(man) ~= "table" then fail(id, L["manifest must be a table"]) end
 	local ui = man.ui or "both"
 	if not UI[ui] then fail(id, L["ui must be both, legacy or dfui"]) end
+	if man.namespace ~= nil and type(man.namespace) ~= "boolean" then
+		fail(id, L["namespace must be a boolean"])
+	end
+	if man.namespace == false and (man.defaults ~= nil or man.schema ~= nil or man.migrate ~= nil) then
+		fail(id, L["namespace=false cannot be combined with defaults, schema or migrate"])
+	end
 	local schema = man.schema or 1
 	if not ns.Store.ValidSchema(nil, schema) then fail(id, L["schema must be a number"]) end
 
@@ -43,6 +49,7 @@ function ns.Modules.Normalize(id, man)
 		default = man.default ~= false,
 		secure = man.secure and true or false,
 		service = man.service and true or false,
+		namespace = man.namespace ~= false,
 		schema = schema,
 		migrate = man.migrate,
 		defaults = man.defaults,

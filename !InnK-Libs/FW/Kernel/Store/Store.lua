@@ -1,7 +1,7 @@
 local _, ns = ...
 if ns.legacy then return end
 
-local type, rawset, setmetatable = type, rawset, setmetatable
+local type, rawset, setmetatable, getmetatable = type, rawset, setmetatable, getmetatable
 local AceDB = LibStub("AceDB-3.0")
 local Util, Bus = ns.Util, ns.Bus
 
@@ -40,7 +40,8 @@ function Store.Open(addon, temp)
 	local function changed()
 		local modules = addon.modules
 		for i = 1, #modules do
-			local slice = modules[i].db
+			local m = modules[i]
+			local slice = m._k.man.namespace ~= false and m.db
 			if slice then
 				if slice._preview then slice._preview:SetProfile(db:GetCurrentProfile()) end
 				rawset(slice, "profile", nil)
@@ -52,10 +53,12 @@ function Store.Open(addon, temp)
 		db.sv._innkfw = own
 		for i = 1, #addon.modules do
 			local m = addon.modules[i]
-			own.schema[m.id] = m._k.man.schema
-			if m.db then
-				for j = 1, #SECTIONS do rawset(m.db, SECTIONS[j], nil) end
-				if m.db._preview then Store.Attach(m) end
+			if m._k.man.namespace ~= false then
+				own.schema[m.id] = m._k.man.schema
+				if m.db then
+					for j = 1, #SECTIONS do rawset(m.db, SECTIONS[j], nil) end
+					if m.db._preview then Store.Attach(m) end
+				end
 			end
 			if m._k.status == "ENABLED" then ns.Modules.Restart(m.id) end
 		end
@@ -68,6 +71,10 @@ end
 function Store.Attach(m)
 	local k = m._k
 	local addon, man = k.addon, k.man
+	if man.namespace == false then
+		if getmetatable(m.db) == facade then m.db = nil end
+		return true
+	end
 	local saved = addon.own.schema[m.id]
 	if not Store.ValidSchema(saved, man.schema) then return false, ns.L["schema must be a number"] end
 	local slice

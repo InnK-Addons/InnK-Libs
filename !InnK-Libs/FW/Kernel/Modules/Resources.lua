@@ -9,6 +9,7 @@ local Slash, AfterCombat, Pool, Fault = ns.Slash, ns.AfterCombat, ns.Pool, ns.Fa
 local Hooks, Jobs, ChatFilter = ns.Hooks, ns.Jobs, ns.ChatFilter
 local L = ns.L
 
+local Signal = ns.Signal
 local P = Modules.proto
 
 local function dead()
@@ -24,6 +25,15 @@ function P:Off(event)
 	Events.Off(self, event)
 end
 
+function P:OnFor(target, event, h)
+	if not self.active then dead() end
+	Signal.AddFor(Events.sig, event, self, target, h)
+end
+
+function P:OffFor(target, event)
+	Signal.RemoveFor(Events.sig, event, self, target)
+end
+
 function P:OnUnit(event, u1, u2, h)
 	if not self.active then dead() end
 	Events.OnUnit(self, event, u1, u2, h)
@@ -32,6 +42,15 @@ end
 function P:Listen(topic, h)
 	if not self.active then dead() end
 	Bus.Listen(self, topic, h)
+end
+
+function P:ListenFor(target, topic, h)
+	if not self.active then dead() end
+	Signal.AddFor(Bus.sig, topic, self, target, h)
+end
+
+function P:UnlistenFor(target, topic)
+	Signal.RemoveFor(Bus.sig, topic, self, target)
 end
 
 function P:Watch(topic, h)

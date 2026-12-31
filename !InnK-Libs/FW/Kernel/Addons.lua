@@ -17,6 +17,11 @@ local function version(v)
 	return tonumber(major), tonumber(minor) or 0
 end
 
+local function getDatabase(self)
+	local rec = byId[self.id]
+	if rec and rec.pub == self and rec.ready then return rec.db end
+end
+
 function Addons.New(id, opts)
 	local rec = byId[id]
 	if rec then return rec.pub end
@@ -28,7 +33,7 @@ function Addons.New(id, opts)
 		wanted = opts.wanted or "account",
 		profile = opts.profile or "shared",
 		modules = {},
-		pub = { id = id, title = opts.title or id, version = opts.version },
+		pub = { id = id, title = opts.title or id, version = opts.version, GetDatabase = getDatabase },
 	}
 	if opts.api then
 		local major, minor = version(opts.api)

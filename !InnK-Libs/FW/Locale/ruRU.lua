@@ -5,6 +5,7 @@ if GetLocale() ~= "ruRU" then return end
 
 local L = ns.L
 
+L["a subscription target is required"] = "укажите получателя события или сообщения"
 L["handler must be a function or a method name"] = "обработчик - функция или имя метода"
 L["invalid task key"] = "недопустимый ключ задачи"
 L["timer period must be positive"] = "период таймера должен быть больше нуля"
@@ -32,6 +33,8 @@ L["%s must be a list of ids"] = "%s - список id модулей"
 L["id must look like Addon.Name"] = "id должен быть вида Аддон.Имя"
 L["manifest must be a table"] = "манифест должен быть таблицей"
 L["ui must be both, legacy or dfui"] = "ui: both, legacy или dfui"
+L["namespace must be a boolean"] = "namespace должен быть логическим значением"
+L["namespace=false cannot be combined with defaults, schema or migrate"] = "при namespace=false нельзя указывать defaults, schema или migrate"
 L["schema must be a number"] = "schema должна быть числом"
 L["cycle: "] = "цикл: "
 L["made for the other UI generation"] = "для другого поколения интерфейса"

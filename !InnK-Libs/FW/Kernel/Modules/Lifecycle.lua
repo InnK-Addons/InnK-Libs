@@ -121,8 +121,11 @@ function Modules.SetWanted(id, on)
 	if k.man.service then return false, L["a service is enabled by demand, not by hand"] end
 	if k.man.context then return false, L["a context turns on by itself"] end
 	if not k.addon.ready then return false, L["the addon is not loaded yet"] end
+	local before = Store.GetWanted(m)
+	on = not not on
 	Store.SetWanted(m, on)
 	Modules.MarkDirty()
+	if before ~= on then Bus.Emit("InnKFW.WantedChanged", id, on) end
 	return true
 end
 

@@ -76,7 +76,7 @@ function Profiles.Export(addon)
 	local data = { addon = addon.id, modules = {}, schema = {} }
 	for i = 1, #addon.modules do
 		local m = addon.modules[i]
-		local db = writable(addon, m) and slice(addon, m)
+		local db = m._k.man.namespace ~= false and writable(addon, m) and slice(addon, m)
 		if db then data.modules[m.id], data.schema[m.id] = db.profile, m._k.man.schema end
 	end
 	local packed = LD:CompressDeflate(LS:Serialize(data))
@@ -102,7 +102,7 @@ function Profiles.Import(addon, text)
 	-- Проверяем все схемы до первого сброса профиля.
 	for i = 1, #addon.modules do
 		local m = addon.modules[i]
-		if data.modules[m.id] ~= nil then
+		if m._k.man.namespace ~= false and data.modules[m.id] ~= nil then
 			if type(data.modules[m.id]) ~= "table" then return nil, L["the string is damaged or cut off"] end
 			local man, from = m._k.man, type(data.schema) == "table" and data.schema[m.id]
 			if ns.Store.ValidSchema(from, man.schema) and from and from <= man.schema then
@@ -122,7 +122,7 @@ function Profiles.Import(addon, text)
 	local n = 0
 	for i = 1, #addon.modules do
 		local m = addon.modules[i]
-		local incoming = data.modules[m.id]
+		local incoming = m._k.man.namespace ~= false and data.modules[m.id]
 		if type(incoming) == "table" then
 			local defaults = m._k.man.defaults
 			local clean = sanitize(incoming, defaults and defaults.profile or {}, 0)

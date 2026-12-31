@@ -63,6 +63,8 @@ L["%s must be a list of ids"] = true
 L["id must look like Addon.Name"] = true
 L["manifest must be a table"] = true
 L["ui must be both, legacy or dfui"] = true
+L["namespace must be a boolean"] = true
+L["namespace=false cannot be combined with defaults, schema or migrate"] = true
 L["schema must be a number"] = true
 L["the condition is not met"] = true
 L["waiting for combat to end"] = true
@@ -70,6 +72,7 @@ L["waiting for %s"] = true
 L["module %s is already registered (%s), duplicate from %s"] = true
 L["module %s: call InnKFW:Addon(\"%s\") first"] = true
 L["resources can be registered only while the module is enabled"] = true
+L["a subscription target is required"] = true
 L["handler must be a function or a method name"] = true
 L["%s is not listed in requires or optional"] = true
 L["invalid task key"] = true

@@ -11,6 +11,16 @@ local me = ns.Owner("InnKFW.Modules")
 local dirty = false
 local changedContext
 local loggedIn = IsLoggedIn() and true or false
+local entered, initialLogin, reload = false
+
+function Modules.GetWorldEntry()
+	return entered, initialLogin, reload
+end
+
+Events.On(me, "PLAYER_ENTERING_WORLD", function(_, initial, reloaded)
+	entered, initialLogin, reload = true, initial, reloaded
+	Events.Off(me, "PLAYER_ENTERING_WORLD")
+end)
 
 function Modules.MarkDirty()
 	dirty = true
