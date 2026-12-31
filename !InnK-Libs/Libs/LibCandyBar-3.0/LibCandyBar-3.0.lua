@@ -1,3 +1,4 @@
+-- Author: Funkydude. Credits: Ammo, Rabbit.
 -- Based on https://repos.wowace.com/wow/libcandybar-3-0/tags/r160-release/ with MoP adapters for BigWigs 434.
 --- **LibCandyBar-3.0** provides elegant timerbars with icons for use in addons.
 -- It is based of the original ideas of the CandyBar and CandyBar-2.0 library.
@@ -52,7 +53,7 @@ local function stopBar(bar)
 	bar.updater:Stop()
 	bar.data = nil
 	bar.funcs = nil
-	bar.move, bar.threshold, bar.hideIcon = nil, nil, nil
+	bar.move, bar.threshold, bar.hideIcon, bar.decimals = nil, nil, nil, nil
 	bar.running = nil
 	bar.paused = nil
 	bar:Hide()
