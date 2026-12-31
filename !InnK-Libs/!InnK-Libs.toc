@@ -3,7 +3,7 @@
 ## Notes: Shared libraries for Sirus addons
 ## Notes-ruRU: Общие библиотеки для аддонов Sirus Reborn
 ## Author: InnK-Addons
-## Version: 0.3.1
+## Version: 0.3.1-sirus-reborn
 ## X-InnK-FW-Version: 0.1.0
 ## OptionalDeps: InnK-FW
 ## SavedVariables: InnKLibsFWDB

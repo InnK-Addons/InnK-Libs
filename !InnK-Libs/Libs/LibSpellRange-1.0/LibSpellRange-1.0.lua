@@ -32,7 +32,9 @@ local GetSpellTabInfo = _G.GetSpellTabInfo
 local GetNumSpellTabs = _G.GetNumSpellTabs
 local HasPetSpells = _G.HasPetSpells
 
-local GetSpellIDFromLink = C_SpellBook.GetSpellIDFromLink
+local GetSpellIDFromLink = C_SpellBook and C_SpellBook.GetSpellIDFromLink or function(link)
+	return tonumber(link:match("spell:(%d+)") or "")
+end
 
 local IsSpellInRange = _G.IsSpellInRange
 local SpellHasRange = _G.SpellHasRange
