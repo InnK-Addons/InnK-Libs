@@ -80,6 +80,7 @@ pub.Peers = {
 local UI = ns.UI
 
 pub.UI = {
+	TimerBars = LibStub("InnK-FW-TimerBar"),
 	Sheet = function(_, id, def) return UI.Sheet(id, def) end,
 	Atlas = function(_, id, file, icons) return UI.Atlas(id, file, icons) end,
 }

@@ -356,8 +356,8 @@ local GetSpellBookItemName = GetSpellBookItemName
 local GetNumSpellTabs = GetNumSpellTabs
 local GetSpellTabInfo = GetSpellTabInfo
 local GetSpellBookItemInfo = GetSpellBookItemInfo
-local GetItemInfo = C_Item.GetItemInfoRaw
-local RequestServerCache = C_Item.RequestServerCache
+local GetItemInfo = C_Item and C_Item.GetItemInfoRaw or GetItemInfo
+local RequestServerCache = C_Item and C_Item.RequestServerCache or GetItemInfo
 local math_floor = math.floor
 local UnitCanAttack = UnitCanAttack
 local UnitCanAssist = UnitCanAssist
@@ -496,7 +496,8 @@ local function createCheckerList(spellList, itemList, interactList)
         for i = 1, #spellList do
             local sid = spellList[i]
 
-            local name, _, _, _, _, _, _, minRange, range = GetSpellInfo(sid)
+            local name, _, _, _, lo, hi, _, minRange, range = GetSpellInfo(sid)
+            if type(range) ~= "number" then minRange, range = lo, hi end
             local spellIdx = name and findSpellIdx(name)
             if spellIdx and range then
                 minRange = math_floor((minRange or 0) + 0.5)

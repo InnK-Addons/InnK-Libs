@@ -22,6 +22,21 @@
 
 В Reborn команда `/innkfw` открывает список аддонов, настройки модулей и диагностику.
 
+## Полосы таймеров для разработчиков
+
+Укажите `!InnK-Libs` в `Dependencies` своего аддона. Полосы с обратным отсчётом доступны через `InnKFW.UI.TimerBars`. Они используют общий пул и не меняют поведение стандартного элемента `bar` в FW.
+
+```lua
+local bars = InnKFW.UI.TimerBars
+local bar = bars:New("Interface\\TargetingFrame\\UI-StatusBar", 180, 18)
+bar:SetPoint("CENTER")
+bar:SetLabel("До начала боя")
+bar:SetDuration(10)
+bar:Start()
+```
+
+Вызовы `bar:Pause()` и `bar:Resume()` приостанавливают и возобновляют отсчёт. При истечении времени или вызове `bar:Stop()` полоса возвращается в пул. Если аддон хранит ссылку на полосу, удалите её в обработчике `bars.RegisterCallback(owner, "LibCandyBar_Stop", onStop)`. Обработчик принимает имя события и полосу. Для отписки используйте `bars.UnregisterCallback(owner, "LibCandyBar_Stop")`.
+
 [История изменений](CHANGELOG.md) · [Помощь и сообщения об ошибках в Discord](https://discord.gg/innk)
 
 Библиотеки принадлежат своим авторам. Условия их использования указаны в файлах лицензий и исходном коде библиотек.

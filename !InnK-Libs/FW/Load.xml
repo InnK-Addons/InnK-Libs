@@ -1,6 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="Init.lua"/>
 	<Script file="Libs\InnK-FW-Glow.lua"/>
+	<Script file="Libs\InnK-FW-TimerBar.lua"/>
 	<Include file="Kernel\Load.xml"/>
 	<Include file="Locale\Load.xml"/>
 	<Script file="Media\Media.lua"/>
