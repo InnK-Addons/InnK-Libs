@@ -1,28 +1,23 @@
 -- Author: Funkydude. Credits: Ammo, Rabbit.
 -- Based on https://repos.wowace.com/wow/libcandybar-3-0/tags/r160-release/ with MoP adapters for BigWigs 434.
---- **LibCandyBar-3.0** provides elegant timerbars with icons for use in addons.
--- It is based of the original ideas of the CandyBar and CandyBar-2.0 library.
--- In contrary to the earlier libraries LibCandyBar-3.0 provides you with a timerbar object with a simple API.
---
--- Creating a new timerbar using the ':New' function will return a new timerbar object. This timerbar object inherits all of the barPrototype functions listed here. \\
---
+-- InnK-FW timer bars, adapted from LibCandyBar-3.0. Keep the upstream
+-- callback and frame fields for bar styles, but use an isolated LibStub key.
+-- Allow the factory to load alongside standalone InnK-FW without touching
+-- the older framework's UI or starting another kernel.
 -- @usage
--- local candy = LibStub("LibCandyBar-3.0")
--- local texture = "Interface\\AddOns\\MyAddOn\\statusbar"
--- local mybar = candy:New(texture, 100, 16)
--- mybar:SetLabel("Yay!")
--- mybar:SetDuration(60)
--- mybar:Start()
--- @class file
--- @name LibCandyBar-3.0
+-- local bar = InnKFW.UI.TimerBars:New("Interface\\TargetingFrame\\UI-StatusBar", 180, 18)
+-- bar:SetPoint("CENTER")
+-- bar:SetLabel("Timer")
+-- bar:SetDuration(60)
+-- bar:Start()
 
 local GetTime, floor, next = GetTime, floor, next
 local CreateFrame, error, setmetatable, UIParent = CreateFrame, error, setmetatable, UIParent
 
-if not LibStub then error("LibCandyBar-3.0 requires LibStub.") end
+local MAJOR_VERSION, MINOR_VERSION = "InnK-FW-TimerBar", 1
+if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local cbh = LibStub:GetLibrary("CallbackHandler-1.0")
-if not cbh then error("LibCandyBar-3.0 requires CallbackHandler-1.0") end
-local lib = LibStub:NewLibrary("LibCandyBar-3.0", 100) -- Bump minor on changes
+local lib = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
 lib.callbacks = lib.callbacks or cbh:New(lib)
 local cb = lib.callbacks
@@ -356,7 +351,7 @@ function barPrototype:Start(maxValue)
 			local m = floor(time/60)
 			local s = time - (m*60)
 			self.candyBarDuration:SetFormattedText(atformat2, m, s)
-		elseif time < 10 then -- 0 to 10 seconds
+		elseif time < (self.decimals or 10) then
 			self.candyBarDuration:SetFormattedText(atformat3, time)
 		else -- 10 seconds to one minute
 			self.candyBarDuration:SetFormattedText(atformat4, time)
@@ -372,7 +367,7 @@ function barPrototype:Start(maxValue)
 			local m = floor(time/60)
 			local s = time - (m*60)
 			self.candyBarDuration:SetFormattedText(tformat2, m, s)
-		elseif time < 10 then -- 0 to 10 seconds
+		elseif time < (self.decimals or 10) then
 			self.candyBarDuration:SetFormattedText(tformat3, time)
 		else -- 10 seconds to one minute
 			self.candyBarDuration:SetFormattedText(tformat4, time)
@@ -407,11 +402,14 @@ end
 -- local function barstopped( callback, bar )
 --   print( bar:GetLabel(), "stopped")
 -- end
--- LibStub("LibCandyBar-3.0"):RegisterCallback(myaddonobject, "LibCandyBar_Stop", barstopped)
+-- InnKFW.UI.TimerBars.RegisterCallback(myaddonobject, "LibCandyBar_Stop", barstopped)
 -- @param ... Optional args to pass across in the LibCandyBar_Stop callback.
 function barPrototype:Stop(...)
+	if self.stopping or barCache[self] then return end
+	self.stopping = true
 	cb:Fire("LibCandyBar_Stop", self, ...)
 	stopBar(self)
+	self.stopping = nil
 	barCache[self] = true
 end
 
@@ -425,7 +423,7 @@ end
 -- @param width Width of the bar.
 -- @param height Height of the bar.
 -- @usage
--- mybar = LibStub("LibCandyBar-3.0"):New("Interface\\AddOns\\MyAddOn\\media\\statusbar", 100, 16)
+-- mybar = InnKFW.UI.TimerBars:New("Interface\\AddOns\\MyAddOn\\media\\statusbar", 100, 16)
 function lib:New(texture, width, height)
 	local bar = next(barCache)
 	if not bar then
